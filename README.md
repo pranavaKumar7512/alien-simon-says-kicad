@@ -1,9 +1,13 @@
 # Alien Simon Says - Stripboard Build
 
-A complete, hand-solderable build of the **Alien Simon Says** memory game on a
+A **wiring-only** build of the **Alien Simon Says** memory game on a
 160 x 100 mm stripboard, designed in **KiCad 10**: schematic, hole-accurate
 board, 3D wiring views, step-by-step build guide, automated wiring checks and a
-playable simulation.
+simulation project.
+
+The board carries only wires, two bus wires, 3 wire links, one 1 kOhm resistor
+and the holes where wires to the modules and switches are soldered.
+No track is cut. Every module and switch stays off the board.
 
 ![The complete game wired on stripboard, KiCad 3D view](docs/images/full-top.jpg)
 
@@ -11,8 +15,13 @@ playable simulation.
 [View in KiCad](#view-it-in-kicad) · [StripForge](#stripforge) ·
 [Simulate](#play-it-in-the-simulator) · [Verification](#verification) · [Safety](#safety)
 
-> **Status:** design only. Nothing here has been built or measured on hardware,
+> **Status:** design only. The owner reports that their physical build ran well;
+> that was not verified here. Nothing was measured on hardware for this design,
 > and nothing in this repository is approval to power a circuit.
+>
+> **No fuse and no bulk capacitor:** both were removed at the owner's decision.
+> Without a fuse, a short circuit lets the supply push its full current through
+> the wiring.
 
 ## The game
 
@@ -43,14 +52,15 @@ after power-off. There is no fixed last round. The game code lives in the
 | Arduino Uno R3 | Runs the game; sits beside the board |
 | Stripboard 160 x 100 mm | All wiring; copper strips along the 160 mm side |
 | 4 x WS2812B strips, 6 pixels each | One per button, left to right; each shows its button's current colour (wiring names them red, green, blue, yellow after the starting colours) |
-| 4 x 6 mm tactile buttons | Play buttons |
+| 4 x 2-leg momentary push buttons | Play buttons, off the board |
 | Ring-lit push button (3 wires) | Start |
 | Grove 16x2 LCD (JHD1804M1) | Score and best score |
-| DFPlayer Mini + 8 ohm speaker + 1 kOhm resistor | Sounds from an SD card |
+| DFPlayer Mini (off the board) + 8 ohm speaker | Sounds from an SD card |
+| 1 kOhm resistor | In the line to the DFPlayer's RX; the one part soldered on the board |
 | FS5106B servo | Moves when you lose |
 | MAKER MDD3A driver + FIT0458 motor | Spins when you lose |
-| 5 V supply, barrel breakout, 3-5 A inline fuse, 1000 uF capacitor | Power |
-| 2 x 1x8 female headers, wire (about 20 AWG for power) | Assembly |
+| 5 V supply, barrel breakout | Power |
+| Wire (about 20 AWG for power) | Assembly |
 
 ### Arduino connections
 
@@ -85,40 +95,28 @@ after power-off. There is no fixed last round. The game code lives in the
 columns **1-60** run left to right and rows **A-AJ** top to bottom, so `AI12` is
 row AI, column 12. Every row is one copper strip.
 
-Each picture shows **only that step's wires**; parts from earlier steps stay on
+Each picture shows **only that step's wires**; wires from earlier steps stay on
 your board. The full instructions, with meter checks after every step, are in
 **[docs/BUILD_GUIDE.md](docs/BUILD_GUIDE.md)**.
 
 ### Step 1 - Power
 
-Bring in the 5 V supply through the inline fuse, fit the bulk capacitor and run the Uno's 5 V and two ground wires. Row **A** is the +5 V strip, row **C** the load ground, row **AI** the logic ground. The two heavy bus wires under rows A and C go on **last**, after every other lead on those rows.
+Bring the barrel breakout's 5 V and ground wires to the board and run the Uno's 5 V and two ground wires. Row **A** is the +5 V strip, row **C** the load ground, row **AI** the logic ground. The two heavy bus wires under rows A and C go on **last**, after every other lead on those rows.
 
 <img src="docs/images/01-power-top.jpg" alt="Step 1, Power: top view" width="100%">
 
 <details>
-<summary>Holes, cuts, links and angled view</summary>
-
-**Parts on the board**
-
-| Part | What | Holes (pin: hole) |
-|---|---|---|
-| C1 | 1000uF/10V | 1: `A51`, 2: `C51` |
+<summary>Holes, links and angled view</summary>
 
 **Wires**
 
 | From | Into hole | Colour |
 |---|---|---|
 | A1 5V | `A2` | red |
-| F1 2 | `A58` | red |
+| PS1 5V | `A58` | red |
 | A1 GND | `C2` | black |
 | PS1 GND | `C58` | light brown |
 | A1 GND | `AI2` | black |
-
-**Wires that do not touch the board**
-
-| From | To | Colour |
-|---|---|---|
-| PS1 5V | F1 1 | red |
 
 <img src="docs/images/01-power-iso.jpg" alt="Step 1, Power: angled view" width="100%">
 
@@ -128,21 +126,18 @@ KiCad file: [`build-steps/01-power/`](build-steps/01-power)
 
 ### Step 2 - Sound
 
-Fit the two female header strips for the DFPlayer, **cut the eight strips between its pin rows**, then add the 1 kOhm resistor, three wire links and the speaker.
+Solder the 1 kOhm resistor and two wire links, then run four wires from the board to the DFPlayer beside it. Wire the speaker straight to the DFPlayer's two speaker pins.
 
 <img src="docs/images/02-sound-top.jpg" alt="Step 2, Sound: top view" width="100%">
 
 <details>
-<summary>Holes, cuts, links and angled view</summary>
+<summary>Holes, links and angled view</summary>
 
 **Parts on the board**
 
 | Part | What | Holes (pin: hole) |
 |---|---|---|
-| U1 | DFPlayer Mini (MP3-TF-16P) | 1: `M28`, 2: `N28`, 3: `O28`, 4: `P28`, 5: `Q28`, 6: `R28`, 7: `S28`, 8: `T28`, 9: `T35`, 10: `S35`, 11: `R35`, 12: `Q35`, 13: `P35`, 14: `O35`, 15: `N35`, 16: `M35` |
 | R1 | 1k | 1: `J22`, 2: `N22` |
-
-**Cut the copper strip at:** `M31`, `N31`, `O31`, `P31`, `Q31`, `R31`, `S31`, `T31` (copper side: column numbers mirror when you flip the board)
 
 **Wire links**
 
@@ -156,9 +151,18 @@ Fit the two female header strips for the DFPlayer, **cut the eight strips betwee
 | From | Into hole | Colour |
 |---|---|---|
 | A1 D11 | `J2` | purple |
+| U1 VCC | `M28` | red |
+| U1 RX | `N28` | purple |
 | A1 D10 | `O2` | blue |
-| LS1 SPK1 | `R9` | grey |
-| LS1 SPK2 | `T9` | grey |
+| U1 TX | `O28` | blue |
+| U1 GND | `S28` | black |
+
+**Wires that do not touch the board**
+
+| From | To | Colour |
+|---|---|---|
+| U1 SPK1 | LS1 SPK1 | grey |
+| U1 SPK2 | LS1 SPK2 | grey |
 
 <img src="docs/images/02-sound-iso.jpg" alt="Step 2, Sound: angled view" width="100%">
 
@@ -168,41 +172,29 @@ KiCad file: [`build-steps/02-sound/`](build-steps/02-sound)
 
 ### Step 3 - Play buttons
 
-Fit the four play buttons, make three cuts to separate them, and link each button to its Uno wire row.
+Run two wires to each of the four 2-leg push buttons: one signal, one ground. No resistors. The buttons stay off the board, left to right Button 1 to 4.
 
 <img src="docs/images/03-buttons-top.jpg" alt="Step 3, Play buttons: top view" width="100%">
 
 <details>
-<summary>Holes, cuts, links and angled view</summary>
-
-**Parts on the board**
-
-| Part | What | Holes (pin: hole) |
-|---|---|---|
-| SW1 | BUTTON 1 | 1: `AG12 AG15`, 2: `AI12 AI15` |
-| SW2 | BUTTON 2 | 1: `AG22 AG25`, 2: `AI22 AI25` |
-| SW3 | BUTTON 3 | 1: `AG32 AG35`, 2: `AI32 AI35` |
-| SW4 | BUTTON 4 | 1: `AG42 AG45`, 2: `AI42 AI45` |
-
-**Cut the copper strip at:** `AG18`, `AG28`, `AG38` (copper side: column numbers mirror when you flip the board)
-
-**Wire links**
-
-| Link | From | To | Colour |
-|---|---|---|---|
-| W4 | `Y11` | `AG11` | blue |
-| W5 | `Z21` | `AG21` | orange |
-| W6 | `AA31` | `AG31` | grey |
-| W7 | `AB41` | `AG41` | yellow |
+<summary>Holes, links and angled view</summary>
 
 **Wires**
 
 | From | Into hole | Colour |
 |---|---|---|
 | A1 D6 | `Y2` | blue |
+| SW1 SIG | `Y11` | blue |
 | A1 D7 | `Z2` | orange |
+| SW2 SIG | `Z21` | orange |
 | A1 D8 | `AA2` | grey |
+| SW3 SIG | `AA31` | grey |
 | A1 A0 | `AB2` | yellow |
+| SW4 SIG | `AB41` | yellow |
+| SW1 GND | `AI12` | black |
+| SW2 GND | `AI22` | black |
+| SW3 GND | `AI32` | black |
+| SW4 GND | `AI42` | black |
 
 <img src="docs/images/03-buttons-iso.jpg" alt="Step 3, Play buttons: angled view" width="100%">
 
@@ -217,7 +209,7 @@ Wire the ring-lit Start button: switch, shared common and ring light. No resisto
 <img src="docs/images/04-start-top.jpg" alt="Step 4, Start button: top view" width="100%">
 
 <details>
-<summary>Holes, cuts, links and angled view</summary>
+<summary>Holes, links and angled view</summary>
 
 **Wires**
 
@@ -242,7 +234,7 @@ Run the long +5 V link to the bottom row, then wire the LCD's power and I2C line
 <img src="docs/images/05-lcd-top.jpg" alt="Step 5, LCD: top view" width="100%">
 
 <details>
-<summary>Holes, cuts, links and angled view</summary>
+<summary>Holes, links and angled view</summary>
 
 **Wire links**
 
@@ -274,7 +266,7 @@ Wire the four LED strips: power, ground and one data line each. The strips are n
 <img src="docs/images/06-strips-top.jpg" alt="Step 6, LED strips: top view" width="100%">
 
 <details>
-<summary>Holes, cuts, links and angled view</summary>
+<summary>Holes, links and angled view</summary>
 
 **Wires**
 
@@ -305,12 +297,12 @@ KiCad file: [`build-steps/06-strips/`](build-steps/06-strips)
 
 ### Step 7 - Servo
 
-Plug in the servo: signal, +5 V and ground.
+Wire the servo: signal, +5 V and ground.
 
 <img src="docs/images/07-servo-top.jpg" alt="Step 7, Servo: top view" width="100%">
 
 <details>
-<summary>Holes, cuts, links and angled view</summary>
+<summary>Holes, links and angled view</summary>
 
 **Wires**
 
@@ -334,7 +326,7 @@ Wire the motor driver, then connect the motor straight to the driver's output te
 <img src="docs/images/08-motor-top.jpg" alt="Step 8, Motor: top view" width="100%">
 
 <details>
-<summary>Holes, cuts, links and angled view</summary>
+<summary>Holes, links and angled view</summary>
 
 **Wires**
 
@@ -363,11 +355,10 @@ KiCad file: [`build-steps/08-motor/`](build-steps/08-motor)
 
 ### Copper side
 
-Each track cut is a break in a copper strip at one hole; the build steps above list
-the holes. The two thick wires reinforce the +5 V and load ground strips. Note that
-column 1 is on the **right** from this side.
+No track cuts are needed. The two thick wires reinforce the +5 V and load
+ground strips. Note that column 1 is on the **right** from this side.
 
-<img src="docs/images/underside.jpg" alt="Underside of the stripboard with track cuts and bus wires" width="100%">
+<img src="docs/images/underside.jpg" alt="Underside of the stripboard with the bus wires" width="100%">
 
 ## View it in KiCad
 
@@ -375,9 +366,7 @@ column 1 is on the **right** from this side.
 2. Press **Alt+3** for the 3D viewer.
 3. In the viewer's Appearance settings turn on **Use board stackup colors** so the
    board looks tan and the hole labels are readable.
-4. To see the cut markers on the full board, show the **User.1** layer in the PCB
-   Editor.
-5. For one circuit at a time, open the boards in `build-steps/`.
+4. For one circuit at a time, open the boards in `build-steps/`.
 
 The schematic is `alien-simon-says.kicad_sch`
 ([PDF](out/schematic.pdf)).
@@ -386,9 +375,9 @@ The schematic is `alien-simon-says.kicad_sch`
 
 [StripForge](https://github.com/SomerledDesign/StripForge) is a KiCad plugin for
 stripboard, still in beta (this project is tested with version 0.3.0). Here it draws
-the **full board's** copper strips, holes and cut markers, using the 11 track cuts
-and wire links W1-W7 of this design. The boards in `build-steps/` do not use
-it; they are still drawn by this repository's own scripts.
+the **full board's** copper strips and holes, using wire links
+W1-W3 of this design. This design has no track cuts, and StripForge adds none. The boards in `build-steps/` do not
+use it; they are still drawn by this repository's own scripts.
 
 You need the plugin to regenerate the board or to run StripForge's checks.
 
@@ -446,13 +435,12 @@ Results from 2026-11-30:
 | Check | Result |
 |---|---|
 | Schematic electrical rules | 0 errors, 0 warnings |
-| KiCad board design rules, compared with the schematic (`out/drc.rpt`) | 36 warnings, all `lib_footprint_issues` ("Holes" not found in library "StripForge"); 0 unconnected, 0 parity. It was 0 warnings before StripForge |
+| KiCad board design rules, compared with the schematic (`out/drc.rpt`) | 36 warnings, all `lib_footprint_issues` ("Holes" not found in library "StripForge"); 0 unconnected, 0 parity |
 | StripForge design rules (`out/drc_stripforge.rpt`) | clean: 0 shorts, 0 clearance, 0 unconnected, 0 parity; 36 expected stripboard-hole items filtered |
-| Wiring against the firmware (`scripts/verify_firmware.py`) | 213 passed, 0 failed |
-| Independent stripboard short/open check (`scripts/verify_build.py`) | 58 passed, 0 failed; self-test caught 76 of 76 table faults and 3 of 3 board faults |
+| Wiring against the firmware (`scripts/verify_firmware.py`) | 205 passed, 0 failed |
+| Independent stripboard short/open check (`scripts/verify_build.py`) | 57 passed, 0 failed; self-test caught 75 of 75 table faults, 2 of 2 physical faults and 4 of 4 board faults |
 | Board generator run twice (`scripts/gen_pcb.py`) | identical board file |
-| Wokwi: first round, four-round reshuffle, LCD and strips | pass |
-| Wokwi: loss sequence | runs; fails a 1 ms servo timing check |
+| Wokwi simulation | no scenario run on this design; the project compiles and has the same connections as the earlier soldered-module design |
 
 Not covered: servo and motor movement, current, voltage drop, soldering and the
 real parts. Details: [sim/SIMULATION.md](sim/SIMULATION.md).
@@ -495,11 +483,12 @@ run overwrites them.
 
 ## Safety
 
-- Check that your board's strips run along the 160 mm side, and that your
-  DFPlayer's pin rows are 17.78 mm (7 holes) apart.
+- Check that your board's strips run along the 160 mm side.
 - Wire with everything unpowered. **Never connect Uno USB while the 5 V supply is connected.**
-- Fit the 3-5 A fuse. Solder the capacitor across the motor driver's VB+ / VB-
-  terminals (the board view shows holes `A51` / `C51`).
+- **There is no fuse** (owner's decision, as is the missing bulk capacitor). A
+  short circuit lets the supply push its full current through the wiring. Meter
+  +5 V against both grounds before connecting the supply, and keep it where you
+  can unplug it at once.
 - **Open decision:** the motor driver joins both ground strips internally. If the
   `C56` ground wire comes loose, motor current returns through the Uno. Secure and
   meter it, or omit the driver's signal-ground wire at `AI56`.

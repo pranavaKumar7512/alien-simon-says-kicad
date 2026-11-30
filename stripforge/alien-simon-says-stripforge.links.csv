@@ -2,7 +2,3 @@ ref,net,from,to,pitches,length_mm,footprint,kind,rotation,bus
 W1,+5V,A24,M24,12,30.48,alien:Link_W1,vertical,0.0,
 W2,+5V,A59,AJ59,35,88.9,alien:Link_W2,vertical,0.0,
 W3,GND_LOGIC,S26,AI26,16,40.64,alien:Link_W3,vertical,0.0,
-W4,BTN1,Y11,AG11,8,20.32,alien:Link_W4,vertical,0.0,
-W5,BTN2,Z21,AG21,7,17.78,alien:Link_W5,vertical,0.0,
-W6,BTN3,AA31,AG31,6,15.24,alien:Link_W6,vertical,0.0,
-W7,BTN4,AB41,AG41,5,12.7,alien:Link_W7,vertical,0.0,

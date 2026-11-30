@@ -1,13 +1,12 @@
 """Build a Wokwi simulation whose wiring comes ONLY from the stripboard build.
 
 Inputs are the build tables in ../docs (what a person solders: wires, wire
-links, track cuts, on-board part leads). Holes on one strip row are connected
+links, track cuts if any, on-board part leads). Holes on one strip row are connected
 unless a cut separates them; links and module-internal commons join pieces.
 Every simulator wire is then derived from that connectivity, so a wrong or
 missing connection on the board shows up as a failing game test.
 
 Not modelled: current, voltage drop, solder quality, real part behaviour.
-The fuse is treated as a closed wire; the capacitor is ignored.
 
 Run:  python sim/gen_wokwi.py          (writes everything under sim/run/)
       then in sim/run:  python scripts/run-wokwi-tests.py --scenario first-round
@@ -100,10 +99,9 @@ for r in rows("wires.csv"):
     join((r["from_ref"], r["from_pin"]), node(r["to_hole"]))
 for r in rows("direct_wires.csv"):
     join((r["from_ref"], r["from_pin"]), (r["to_ref"], r["to_pin"]))
-# commons inside modules, and the fuse as a closed wire
+# commons inside modules
 join(("A1", "6"), ("A1", "7"))
 join(("U2", "1"), ("U2", "5"))
-join(("F1", "1"), ("F1", "2"))
 
 groups = {}
 for key in WOKWI:

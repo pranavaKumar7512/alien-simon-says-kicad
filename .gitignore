@@ -31,5 +31,7 @@ stripforge/*
 !stripforge/*-stripforge.links.json
 !stripforge/*-stripforge.links.txt
 *-stripforge.log
+# StripForge folders left by opening a step board in KiCad
+build-steps/**/stripforge/
 .history/
 fp-info-cache

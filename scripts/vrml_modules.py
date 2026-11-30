@@ -16,9 +16,9 @@ BLUE_TB = Mat("#1d63c9", 0.3, 0.4)
 TAN = Mat("#b08d5a")
 
 TAG_START = {"uno_r3.wrl": 1.8, "lcd.wrl": 3.4, "speaker.wrl": 2.0,
-             "start_button.wrl": 2.4, "barrel.wrl": 7.4, "fuse.wrl": 2.6,
+             "start_button.wrl": 2.4, "barrel.wrl": 7.4,
              "mdd3a.wrl": 4.8, "motor.wrl": 2.0, "servo.wrl": 3.6,
-             "strip": 2.0}
+             "dfplayer.wrl": 1.6, "push_button.wrl": 2.0, "strip": 2.0}
 
 
 def groups(module):
@@ -166,19 +166,56 @@ def barrel(mesh, d, mod):
     mesh.annulus(SILVER, s * 7.2, 0, 1.0, 2.0, 11.0, 11.05, n=24)
 
 
-def fuse(mesh, d, mod):
-    zc = TABLE + 4.4
-    mesh.rod(PLASTIC, (-8.2, 0, zc), (-0.6, 0, zc), 3.8, n=32)
-    mesh.rod(PLASTIC, (0.6, 0, zc), (8.2, 0, zc), 3.8, n=32)
-    mesh.rod(BLACK, (-0.6, 0, zc), (0.6, 0, zc), 4.4, n=32)
-    for s in (-1, 1):
-        mesh.rod(BLACK, (s * 6.8, 0, zc), (s * 8.4, 0, zc), 4.2, n=32)
-        mesh.rod(PLASTIC, (s * 8.4, 0, zc), (s * 10.2, 0, zc), 2.0, n=20)
+def dfplayer(mesh, d, mod):
+    """MP3-TF-16P module lying beside the board; pins 1-8 are the left row."""
+    pads = d.dfplayer_pads()
+    x1, y1, x2, y2 = d.DFPLAYER_BODY
+    ox, oy = (x1 + x2) / 2, (y1 + y2) / 2
+    w, h = mod["size"][0] / 2, mod["size"][1] / 2
+    lo, top = 0.4, 1.6
+    mesh.box(Mat("#1546a8", 0.3, 0.4), -w, -h, w, h, lo, top)
+    for sx in (-w + 2.0, w - 2.0):
+        for sy in (-h + 0.9, h - 0.9):
+            mesh.cyl(WHITE, sx, sy, 0.8, TABLE, lo, n=12)
+    wired = set(mod["anchors"])
+    for pin, (px, py) in pads.items():
+        x, y = px - ox, py - oy
+        mesh.cyl(GOLD, x, y, 0.95, top, top + 0.12, n=14)
+        if pin not in wired:
+            mesh.disc(DARK, x, y, 0.45, top + 0.15, n=10)
     for e, pins in groups(mod).items():
         for _, x, y, z in pins:
-            red = Mat("#c01818", 0.3, 0.4)
-            mesh.rod(red, (e[0] * 10.0, y, zc), (e[0] * 11.1, y, z), 0.75, n=12)
-            mesh.rod(red, (e[0] * 10.9, y, z), (x, y, z), 0.75, n=12)
+            mesh.rod(SILVER, (x, y, top + 0.1), (x, y, z), 0.7, n=12, r1=0.45)
+    # card socket and chips, on the half away from the wired pins and tags
+    sx1, sx2, sy1, sy2 = -1.4, 6.6, -3.6, h - 0.8
+    mesh.box(metal("#a4a8ad"), sx1, sy1, sx2, sy2, top, top + 1.9)
+    mesh.box(DARK, sx1 + 0.8, sy2 - 0.05, sx2 - 0.8, sy2 + 0.35, top + 0.3, top + 1.2)
+    text(mesh, DARK, "TF CARD", (sx1 + sx2) / 2, 2.0, top + 1.95, 0.2, rot=90)
+    mesh.box(CHIP, -0.4, -8.8, 5.6, -5.4, top, top + 1.3)
+    mesh.disc(DARK, 0.4, -8.0, 0.4, top + 1.33)
+    for i in range(5):
+        for yy in (-9.2, -5.0):
+            mesh.cbox(SILVER, 0.6 + i, yy, 0.4, 0.7, top, top + 0.3)
+
+
+def push_button(mesh, d, mod):
+    """Round momentary push button with two legs, off the board."""
+    w = mod["size"][0] / 2
+    cy, r = 4.4, w - 0.6
+    body = Mat("#161618", 0.3, 0.45)
+    mesh.revolve(body, 0, cy, [(0.0, TABLE), (r, TABLE), (r, 3.2), (r - 0.6, 3.8),
+                               (0.0, 3.8)])
+    mesh.annulus(SILVER, 0, cy, r - 1.9, r - 1.0, 3.8, 4.3)
+    cap = Mat("#e0261c", 0.4, 0.5, glow=0.15)
+    mesh.revolve(cap, 0, cy, [(r - 2.0, 3.8), (r - 2.2, 6.6), (r - 2.8, 7.0),
+                              (0.0, 7.0)])
+    # two legs on a small plate between the body and the wire anchors
+    mesh.box(Mat("#2a2a2e"), -w + 1.0, -10.6, w - 1.0, cy - r + 0.6, TABLE, 0.2)
+    for e, pins in groups(mod).items():
+        for _, x, y, z in pins:
+            mesh.box(SILVER, x - 0.5, y, x + 0.5, y + 1.6, z - 0.5, z - 0.2)
+            mesh.box(SILVER, x - 0.5, y + 1.2, x + 0.5, y + 1.6, 0.2, z - 0.2)
+            mesh.rod(SILVER, (x, y + 0.2, z - 0.4), (x, y, z), 0.6, n=12, r1=0.45)
 
 
 def mdd3a(mesh, d, mod):

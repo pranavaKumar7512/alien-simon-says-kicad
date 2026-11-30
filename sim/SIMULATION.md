@@ -2,10 +2,23 @@
 
 KiCad cannot run Arduino firmware (its simulator is analogue SPICE), so the
 game runs in Wokwi on a circuit generated **only from the stripboard build
-tables** in `../docs` (wires, links, track cuts, part leads). The firmware is
+tables** in `../docs` (wires, links, part leads, and track cuts if any). The firmware is
 the unchanged sketch from `../../alien-simon-says`.
 
-## Results, 2026-11-30 (seed 0xFA4CB77D)
+## Results
+
+**No scenario has been run on this design.** In this merged wiring-only design the
+board carries only wires, three links, R1 and wire landing holes: the DFPlayer and
+all buttons are off the board, and there is no fuse or capacitor. StripForge draws
+the full board's strips; the simulation reads the build tables, not that drawing.
+
+On 2026-11-30 `make_wokwi_project.py` rebuilt `../wokwi` and compiled it: 19 parts,
+48 connections from the build tables, no device pin left unconnected. Its diagram
+forms the same 24 electrical groups as that of the earlier design with modules
+soldered on the board. The results below and the screenshots in `shots/` come from
+that earlier design.
+
+### Earlier design, 2026-11-30 (seed 0xFA4CB77D)
 
 | Check | Result | What it proves about the wiring |
 |---|---|---|
@@ -17,8 +30,8 @@ the unchanged sketch from `../../alien-simon-says`.
 
 **Not proven by simulation:** servo and motor wiring (their parts are visual
 stand-ins; the game only logs what it commands; wiring is covered by
-`../scripts/verify_build.py`), power, current, voltage drop, the fuse and
-capacitor, soldering, and your actual modules.
+`../scripts/verify_build.py`), power, current, voltage drop, soldering, and your
+actual modules.
 
 ## Corrections made to the test runner (simulation copy only)
 

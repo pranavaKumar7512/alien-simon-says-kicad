@@ -1,7 +1,10 @@
 # alien-simon-says-ki-cad
 
 KiCad 10 build plan: Alien Simon Says hand-wired on a 160 x 100 mm stripboard
-(strips along 160 mm, user-confirmed 2026-11-30). Read `README.md`. Git repo, branch `main`, PUBLIC on GitHub
+(strips along 160 mm, user-confirmed 2026-11-30). Wiring-only design: the board
+carries only wires, links, R1 and wire landing holes; DFPlayer and the four 2-leg
+buttons are off board; no fuse and no capacitor (user decision 2026-11-30: do not
+add them back). Read `README.md`. Git repo, branch `main`, PUBLIC on GitHub
 (pranavaKumar7512/alien-simon-says-kicad): never commit secrets, `.env` or local paths.
 
 ## Map
@@ -33,3 +36,5 @@ KiCad 10 build plan: Alien Simon Says hand-wired on a 160 x 100 mm stripboard
 - Wokwi tests: `wait-serial` misses output printed during a preceding delay.
 - Don't fix the board in KiCad or with StripForge's buttons: `gen_pcb.py` overwrites it.
   Change `design.py`. Plugin logs in `stripforge/` hold local paths: never commit them.
+- Checks guarded by a part count (`if len(switches) == 4`) or indexing `cuts[0]`
+  vanish or crash when parts leave the board: re-count checks after design changes.

@@ -438,19 +438,19 @@
     [
       "mp3-tx-resistor:2",
       "dfplayer-mock:RX",
-      "green",
+      "#800080",
       []
     ],
     [
       "visual-speaker:SPK1",
       "dfplayer-mock:SPK1",
-      "#808080",
+      "green",
       []
     ],
     [
       "visual-speaker:SPK2",
       "dfplayer-mock:SPK2",
-      "#808080",
+      "green",
       []
     ],
     [

@@ -8,7 +8,7 @@
 		(at 0 0 0)
 		(layer "F.SilkS")
 		(hide yes)
-		(uuid "3b49c3db-4d27-4a10-aabb-20ddcb0f4046")
+		(uuid "ac4d09e8-5af3-474c-8df0-30844761a59e")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -19,7 +19,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "08c51637-bece-46eb-90e3-2c13925ce31a")
+		(uuid "22855e92-7b07-4b64-89fa-3fe161d995d3")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -30,7 +30,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "93276ba7-16ea-4bcc-91a8-dd42ad40a00e")
+		(uuid "5abede25-8c15-483a-b185-3c586c75db9d")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -41,7 +41,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "53a78ed4-8078-4cba-b546-c1e3ca4361e6")
+		(uuid "e125c625-659c-41bd-9030-ab69a079fd0d")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -56,7 +56,7 @@
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
-		(uuid "54958bc0-7c9a-414c-b244-b242cfd1fe62")
+		(uuid "e8aed28a-5804-4621-a263-5f99a4a4ad71")
 	)
 	(pad "2" thru_hole circle
 		(at 0 10.16)
@@ -64,7 +64,7 @@
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
-		(uuid "bf908362-da21-44c5-9cde-d1bd61f9f319")
+		(uuid "f01248f9-cb5f-431f-9be3-7dacffd5baab")
 	)
 	(embedded_fonts no)
 	(model "${KIPRJMOD}/3d/resistor.wrl"

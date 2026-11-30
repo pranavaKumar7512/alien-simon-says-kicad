@@ -69,15 +69,20 @@ NOTES = {
     "display": [("LCD I2C address 0x3E.", 1.5)],
     "motion": [("Motor leads go straight to the MDD3A output terminals (never through the board).\n"
                 "Motor encoder leads and MDD3A 5VO stay unconnected.", 1.8)],
-    "power": [("Fuse and capacitor are README power gates: fit both before any power.", 1.8),
+    "power": [("No fuse and no bulk capacitor (owner's decision): a short circuit lets the\n"
+               "supply push its full current through the wiring.", 1.8),
               ("GND_LOAD (hole %s strip) and GND_LOGIC (hole %s strip) are separate on the board:\n"
                "they join inside the Uno (common GND pins) and inside the MDD3A (GND = VB-)."
                % (_UNO_HOLE.get("GND_LOAD", "?"), _UNO_HOLE.get("GND_LOGIC", "?")), 1.5)],
     "links": [("Links: insulated wire, component side.\n"
-               "Cuts and bus wires: copper (under) side.\n"
+               "Bus wires: copper (under) side.\n"
                "Hole names are seen from the component\n"
                "side - mirrored when the board is flipped.", 1.5)],
-    "controls": [("Start button: 3 wires, the LED shares the common, no resistor on its LED.", 1.8)],
+    "controls": [("Play buttons: 2 legs, off the board, one signal and one ground wire each,\n"
+                  "no resistors (INPUT_PULLUP). Start button: 3 wires, the LED shares the common,\n"
+                  "no resistor on its LED.", 1.5)],
+    "audio": [("DFPlayer sits beside the board. The speaker wires go straight to its SPK pins\n"
+               "(never through the board). R1 stays on the board.", 1.5)],
     "notes": [
         ("DESIGN ONLY - NO POWER-UP APPROVAL.\nSee ../alien-simon-says/README.md before energising.", 2.2),
         ("Stripboard %g x %g mm: copper strips run along the %g mm side; each row is one strip."
@@ -85,7 +90,8 @@ NOTES = {
         ("Hole name = row letters (%s..%s, top to bottom) + column (1..%d, left to right), e.g. %s."
          % (d.ROW_LETTERS[0], d.ROW_LETTERS[d.ROWS - 1], d.COLS, d.hole_name((9, 0))), 1.5),
         ("5 V single supply: never plug USB (or the Uno barrel jack) while it is on.", 1.8),
-        ("Fuse and capacitor are README power gates.", 1.5),
+        ("No fuse and no bulk capacitor (owner's decision).", 1.5),
+        ("Wiring only: the one part soldered on the board is R1.", 1.5),
         ("Start button has 3 wires, no resistor on its LED.", 1.5),
         ("Motor leads go straight to the MDD3A output terminals.", 1.5),
         ("GND_LOAD and GND_LOGIC join inside the Uno and inside the MDD3A.", 1.5),
@@ -103,6 +109,7 @@ NET_USE = {
     "START_SW": "Start button switch", "START_LED": "Start button ring light",
     "SERVO_PWM": "servo signal (Timer1)", "MOTOR_M1A": "motor driver M1A", "MOTOR_M1B": "motor driver M1B",
     "MP3_TX": "Uno RX <- DFPlayer TX", "UNO_D11": "Uno TX -> 1k -> DFPlayer RX",
+    "MP3_RX": "DFPlayer RX, after the 1k",
     "LCD_SDA": "LCD I2C data", "LCD_SCL": "LCD I2C clock",
 }
 NET_USE_NO_REFS = ("+5V", "GND_LOAD", "GND_LOGIC")
@@ -175,13 +182,13 @@ def _sides(left, right=()):
     return out
 
 
-_DF_Y = [25.4, 17.78, 10.16, 2.54, -5.08, -12.7, -20.32, -27.94]
 # preferred geometry: name -> (reference prefix, width, top, bottom, {pin: (side, y)})
 GEOM = {
-    # physical DIP order: 1..8 down the left side, 16..9 down the right side
-    "DFPlayer_Mini": ("U", 25.4, 30.48, -33.02, _sides(
-        [(str(i + 1), y) for i, y in enumerate(_DF_Y)],
-        [(str(16 - i), y) for i, y in enumerate(_DF_Y)])),
+    # wired pins top to bottom on the left; speaker pins (2.54 apart) on the right
+    "DFPlayer_Mini": ("U", 25.4, 25.4, -33.02, _sides(
+        [("1", 20.32), ("2", 10.16), ("3", 0), ("7", -10.16), ("4", -20.32), ("5", -27.94)],
+        [("6", 20.32), ("8", 17.78), ("9", 10.16), ("10", 5.08), ("11", 0), ("12", -5.08),
+         ("13", -10.16), ("14", -15.24), ("15", -20.32), ("16", -25.4)])),
     "NeoPixel_Strip_6px": ("STR", 20.32, 13.97, -13.97, _sides(
         [("1", 10.16), ("2", 0), ("3", -10.16)], [("4", 0)])),
     "Grove_LCD_16x2": ("DS", 25.4, 24.13, -24.13, _sides(
@@ -193,7 +200,8 @@ GEOM = {
         [("6", 5.08), ("7", -7.62)])),
     "Motor_FIT0458": ("M", 15.24, 11.43, -11.43, _sides([("1", 6.35), ("2", -6.35)])),
     "Servo_FS5106B": ("M", 17.78, 17.78, -17.78, _sides([("1", 12.7), ("2", 0), ("3", -12.7)])),
-    "Barrel_Breakout": ("PS", 20.32, 11.43, -11.43, _sides([], [("1", 6.35), ("2", -6.35)])),
+    "Barrel_Breakout": ("PS", 20.32, 11.43, -11.43, _sides([("1", 6.35), ("2", -6.35)])),
+    "SW_Push_2W": ("SW", 15.24, 3.81, -3.81, _sides([("1", 1.27), ("2", -1.27)])),
     "Wire_Link": ("W", 10.16, 2.54, -2.54, _sides([("1", 0)], [("2", 0)])),
 }
 PIN_LEN = 2.54
@@ -620,7 +628,7 @@ def place_default(s, ref, x, y, mirror=None, angle=0):
         s.place(ref, x, y, mirror=mirror, ref_at=(0, -top - 2.54), val_at=(0, -bot + 2.54))
     elif sym.startswith("Switch:"):
         s.place(ref, x, y, ref_at=(0, -5.08), val_at=(0, 2.54))
-    elif sym.endswith(":Speaker") or sym.startswith("Device:C"):
+    elif sym.endswith(":Speaker") or sym == "Device:R":
         s.place(ref, x, y, ref_at=(x2 + 2.54, -y2), val_at=(x2 + 2.54, -y2 + 2.54), just="left")
     else:
         s.place(ref, x, y, ref_at=(0, -y2 - 2.54), val_at=(0, -y1 + 2.54))
@@ -649,6 +657,12 @@ def landing_holes(s, ref):
 
 
 CABLE_LEN = 71.12
+SHORT_CABLE_LEN = 40.64  # two labelled wires only (the play buttons)
+
+
+def is_short_cable(dev, wires):
+    return len(PARTS[dev]["pins"]) == 2 and \
+        not any(PARTS[dev]["pins"][w[1]] in POWER_NETS for w in wires)
 
 
 def cable_unit(dev, conns, flags):
@@ -664,7 +678,7 @@ def cable_unit(dev, conns, flags):
             sides = {side_of(dev, m) for _cp, m, _col in wires}
             assert sides == {"L"}, "%s: cable pins must be on the left side" % dev
             xd = pins_at[wires[0][1]][0]
-            xc = xd - CABLE_LEN
+            xc = xd - (SHORT_CABLE_LEN if is_short_cable(dev, wires) else CABLE_LEN)
             cdef = lib_symbol(PARTS[c]["symbol"])["pins"]
             n = len(cdef)
             ts = [pins_at[m][1] for _cp, m, _col in wires]
@@ -716,7 +730,7 @@ def cable_unit(dev, conns, flags):
             shifts = {round(tmp.placed[dev][a][1] - tmp.placed[other][b][1], 4) for a, b, _col in pairs}
             assert len(shifts) == 1, "%s -> %s: pin spacing differs" % (dev, other)
             right = max(s.placed[dev][a][0] for a, _b, _col in pairs)
-            ox = snap_up(right + 40.64 - lib_symbol(PARTS[other]["symbol"])["ext"][0])
+            ox = snap_up(right + 35.56 - lib_symbol(PARTS[other]["symbol"])["ext"][0])
             place_default(s, other, ox, shifts.pop())
             order = sorted(pairs, key=lambda t: s.placed[dev][t[0]][1])
             for i, (a_pin, b_pin, col) in enumerate(order):
@@ -733,8 +747,8 @@ def cable_unit(dev, conns, flags):
 
 
 def supply_chain_unit(c, wires, flags):
-    """a landing group fed by several modules, some through a two-pin series part
-    (barrel breakout -> inline fuse -> board), drawn left to right as one chain"""
+    """a landing group fed by several modules, some through a two-pin series part,
+    drawn left to right as one chain"""
     def series_of(mref, mpin):
         """(far pin of the series part, source module, source pin, colour) or None"""
         for ra, pa, rb, pb, colr, _sec in d.DIRECT_WIRES:
@@ -807,11 +821,11 @@ def supply_chain_unit(c, wires, flags):
     return draw
 
 
-def capacitor_unit(ref):
+def vertical_unit(ref):
     """vertical two-pin part: pin 1 on top, pin 2 below, hole names at the left"""
     def draw(s):
         place_default(s, ref, 0.0, 0.0)
-        for pin, mark in (("1", "+"), ("2", "-")):
+        for pin in ("1", "2"):
             net = PARTS[ref]["pins"][pin]
             a = s.pin(ref, pin)
             up = -1 if pin == "1" else 1
@@ -821,7 +835,7 @@ def capacitor_unit(ref):
                 s.power(net, e)
             else:
                 s.label(net, e, 90 if up < 0 else 270)
-            hole_text(s, "%s lead: hole %s" % (mark, hole(ref, pin)), a[0] - 3.81, a[1], "right")
+            hole_text(s, "pin %s: hole %s" % (pin, hole(ref, pin)), a[0] - 3.81, a[1], "right")
     return draw
 
 
@@ -1020,6 +1034,8 @@ def table_unit(title, widths, rows):
 
 
 def cuts_unit():
+    if not d.CUTS:
+        return note_unit([("TRACK CUTS: none. Do not cut any strip.", 1.8)])
     rows = [("Circuit", "Cut the strip AT holes")]
     for key, title, _desc in d.SECTIONS:
         mine = [h for h, sec in d.CUTS if sec == key]
@@ -1101,6 +1117,7 @@ def region_rows(block, flags):
         conn = next(j for m, _p, j, _jp, _c, _s in d.WIRES if m == uno)
         return [[uno_unit(uno, conn)], [uno_table_unit(uno)]] + [[n] for n in notes]
     rows, cables, drawn = [], [], set()
+    short = []  # narrow cable units, drawn two to a row
     for conn, wires in links.items():
         mods = {w[1] for w in wires}
         here = {PARTS[conn]["pins"][w[0]] for w in wires}
@@ -1113,7 +1130,9 @@ def region_rows(block, flags):
                 flags.remove(n)
         if len(mods) == 1:
             dev = mods.pop()
-            cables.append(cable_unit(dev, [(conn, [(cp, mp, col) for cp, _m, mp, col in wires])], mine))
+            cable = [(cp, mp, col) for cp, _m, mp, col in wires]
+            (short if is_short_cable(dev, cable) else cables).append(
+                cable_unit(dev, [(conn, cable)], mine))
             drawn.update([conn, dev] + [r for r in PARTS if direct_wires(dev, r)])
         else:
             cables.append(supply_chain_unit(conn, wires, mine))
@@ -1136,7 +1155,7 @@ def region_rows(block, flags):
         sym = PARTS[ref]["symbol"]
         assert PARTS[ref]["on_board"] and len(PARTS[ref]["pins"]) == 2, "no drawing rule for " + ref
         colour = next((d.COLOUR_NAMES[c] for r, _a, _b, _n, c, _s in d.LINKS if r == ref), None)
-        small.append(capacitor_unit(ref) if sym.startswith("Device:C") else two_pin_unit(ref, colour))
+        small.append(vertical_unit(ref) if sym == "Device:R" else two_pin_unit(ref, colour))
     if block == "links":
         return [[column_stack(small, 2.54), stack([cuts_unit(), bus_unit()] + notes, 7.62)]]
     if block == "power":
@@ -1146,7 +1165,8 @@ def region_rows(block, flags):
             del flags[:]
         rows = [[c] for c in cables] + ([extra] if extra else [])
     else:
-        rows = [[u] for u in modules] + [[c] for c in cables]
+        rows = [[u] for u in modules] + [short[i:i + 2] for i in range(0, len(short), 2)] \
+            + [[c] for c in cables]
         per_row = 2
         rows += [small[i:i + per_row] for i in range(0, len(small), per_row)]
     return rows + [[n] for n in notes]

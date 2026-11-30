@@ -1,5 +1,5 @@
 """Last step of gen_pcb.py: the StripForge KiCad plugin draws the full board's
-copper strips, holes and cut markers from the cuts and wire links in design.py,
+copper strips, holes and cut markers (if any) from the cuts and wire links in design.py,
 then the board is checked. The step boards are not touched.
 
 Needs the StripForge plugin installed in KiCad (tested with 0.3.0):
@@ -71,7 +71,7 @@ rows = %d                    # strips A..AJ
 cols = %d                    # holes along each strip
 origin_mm = [%g, %g]   # centre of hole A1
 strip_width_mm = 1.8         # matches StripForge's DRC rules
-max_link_mm = %g           # W2 spans 35 holes
+max_link_mm = %g           # a link may span all the strips
 output = "in_place"
 backup_policy = "retention"
 backup_keep = 3
@@ -79,11 +79,11 @@ trim_pieces = false          # no extra cuts: only the ones listed below
 # 3D pictures only (modules and hand wires); they have no pads
 skip = [%s]
 
-# The cuts of this design. Wire links W1-W7 are read from the board.
+# The cuts of this design. Wire links %s-%s are read from the board.
 [manual]
 cuts = [%s]
 """ % (d.ROWS, d.COLS, round(ox + x, 4), round(oy + y, 4), (d.ROWS - 1) * d.PITCH,
-       quoted(skip), quoted(h for h, _ in d.CUTS))
+       quoted(skip), d.LINKS[0][0], d.LINKS[-1][0], quoted(h for h, _ in d.CUTS))
     (PROJ / "stripforge").mkdir(exist_ok=True)
     (PROJ / CONFIG).write_text(text, encoding="utf-8", newline="\n")
 
@@ -122,6 +122,11 @@ def build():
     if r.returncode != 0:
         print(r.stdout, r.stderr)
         return r.returncode
+    made = re.search(r"(?m)^Cuts: (\d+) ", r.stdout)
+    if not made or int(made.group(1)) != len(d.CUTS):
+        print("FAIL: design.py has %d track cut(s), StripForge made %s. It must add none of "
+              "its own." % (len(d.CUTS), made.group(1) if made else "an unreported number"))
+        return 1
 
     plain = plain_drc()
     r = _stripforge(folder, "drc", BOARD, "--config", CONFIG, "--kicad-cli", str(KICLI))

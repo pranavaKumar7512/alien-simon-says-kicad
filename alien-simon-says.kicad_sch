@@ -7225,7 +7225,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.524 1.524)))
 		)
-		(property "Value" "LINK A24-M24"
+		(property "Value" "Link"
 			(at 55.88 309.88 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7419,7 +7419,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.524 1.524)))
 		)
-		(property "Value" "LINK A59-AJ59"
+		(property "Value" "Link"
 			(at 55.88 325.12 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7613,7 +7613,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.524 1.524)))
 		)
-		(property "Value" "LINK S26-AI26"
+		(property "Value" "Link"
 			(at 55.88 340.36 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7719,7 +7719,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.524 1.524)))
 		)
-		(property "Value" "LINK Y11-AG11"
+		(property "Value" "Link"
 			(at 55.88 355.6 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7825,7 +7825,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.524 1.524)))
 		)
-		(property "Value" "LINK Z21-AG21"
+		(property "Value" "Link"
 			(at 55.88 370.84 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7931,7 +7931,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.524 1.524)))
 		)
-		(property "Value" "LINK AA31-AG31"
+		(property "Value" "Link"
 			(at 55.88 386.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8037,7 +8037,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.524 1.524)))
 		)
-		(property "Value" "LINK AB41-AG41"
+		(property "Value" "Link"
 			(at 55.88 401.32 0)
 			(show_name no)
 			(do_not_autoplace no)

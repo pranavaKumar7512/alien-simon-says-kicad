@@ -7,6 +7,7 @@ file does the same full generation:
 
 import glob
 import os
+import re
 import sys
 
 sys.dont_write_bytecode = True
@@ -118,6 +119,8 @@ def build_library():
         for pin, x, y in pads:
             add_pad(fp, pin, x, y, "part")
         save(fp)
+        if p["symbol"] == "alien:Wire_Link":
+            mark_jumper(name)
     for m in d.MODULES:
         save(new_footprint(board, "MOD_" + m["ref"], m["label"], m["model"], True))
     for key in ["all"] + [s[0] for s in d.SECTIONS]:
@@ -127,6 +130,21 @@ def build_library():
 
 def save(fp):
     pcbnew.PCB_IO_MGR.FindPlugin(pcbnew.PCB_IO_MGR.KICAD_SEXP).FootprintSave(LIB, fp)
+
+
+def mark_jumper(name):
+    """Tell KiCad a wire link joins its two pads (no copper track needed).
+    Edited as text: the pcbnew API does not offer it."""
+    path = os.path.join(LIB, name + ".kicad_mod")
+    with open(path, "rb") as f:
+        text = f.read().decode("utf-8")
+    text, n = re.subn(
+        r"(?m)^([ \t]*)\(duplicate_pad_numbers_are_jumpers no\)(\r?\n)",
+        lambda m: m.group(0) + m.group(1) + '(jumper_pad_groups ("1" "2"))' + m.group(2),
+        text, count=1)
+    assert n == 1, "cannot mark %s as a jumper" % name
+    with open(path, "wb") as f:
+        f.write(text.encode("utf-8"))
 
 
 def write_fp_lib_table(folder, uri):

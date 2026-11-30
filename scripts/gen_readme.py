@@ -113,8 +113,8 @@ playable simulation.
 ![The complete game wired on stripboard, KiCad 3D view]({hero})
 
 **Contents:** [The game](#the-game) · [Hardware](#hardware) · [Build steps](#build-steps) ·
-[View in KiCad](#view-it-in-kicad) · [Simulate](#play-it-in-the-simulator) ·
-[Verification](#verification) · [Safety](#safety)
+[View in KiCad](#view-it-in-kicad) · [StripForge](#stripforge) ·
+[Simulate](#play-it-in-the-simulator) · [Verification](#verification) · [Safety](#safety)
 
 > **Status:** design only. Nothing here has been built or measured on hardware,
 > and nothing in this repository is approval to power a circuit.
@@ -176,8 +176,9 @@ your board. The full instructions, with meter checks after every step, are in
 {steps()}
 ### Copper side
 
-Red markers show the track cuts. The two thick wires reinforce the +5 V and load
-ground strips. Note that column 1 is on the **right** from this side.
+Each track cut is a break in a copper strip at one hole; the build steps above list
+the holes. The two thick wires reinforce the +5 V and load ground strips. Note that
+column 1 is on the **right** from this side.
 
 <img src="{under}" alt="Underside of the stripboard with track cuts and bus wires" width="100%">
 
@@ -187,10 +188,55 @@ ground strips. Note that column 1 is on the **right** from this side.
 2. Press **Alt+3** for the 3D viewer.
 3. In the viewer's Appearance settings turn on **Use board stackup colors** so the
    board looks tan and the hole labels are readable.
-4. For one circuit at a time, open the boards in `build-steps/`.
+4. To see the cut markers on the full board, show the **User.1** layer in the PCB
+   Editor.
+5. For one circuit at a time, open the boards in `build-steps/`.
 
 The schematic is `alien-simon-says.kicad_sch`
 ([PDF](out/schematic.pdf)).
+
+## StripForge
+
+[StripForge](https://github.com/SomerledDesign/StripForge) is a KiCad plugin for
+stripboard, still in beta (this project is tested with version 0.3.0). Here it draws
+the **full board's** copper strips, holes and cut markers, using the {len(d.CUTS)} track cuts
+and wire links {d.LINKS[0][0]}-{d.LINKS[-1][0]} of this design. The boards in `build-steps/` do not use
+it; they are still drawn by this repository's own scripts.
+
+You need the plugin to regenerate the board or to run StripForge's checks.
+
+**Install**
+
+1. In KiCad open **Preferences > Plugins** and tick **Enable KiCad API**.
+2. Download both zip files from the
+   [0.3.0 release](https://github.com/SomerledDesign/StripForge/releases/tag/v0.3.0).
+3. In KiCad's **Plugin and Content Manager**, click **Install from File** and install
+   `StripForge-libraries-0.3.0-pcm.zip`, then `StripForge-0.3.0-pcm.zip`.
+4. Restart KiCad. The first time you open a board, the plugin may take a minute to set up.
+
+**Run its design rule check (DRC)**
+
+1. Open `alien-simon-says.kicad_pro` from the KiCad project manager, then the
+   **PCB Editor**.
+2. Click the **StripForge: Dialog** toolbar button, then **Run DRC**.
+3. Read the report: there should be no shorts, clearance, unconnected or parity
+   problems.
+
+StripForge's rules (`alien-simon-says.kicad_dru`) relax the copper-to-edge
+clearance to 0.1 mm for tracks and pads. On this board the copper at the outer
+holes is still about 4 mm from the edge.
+
+> **Regenerating overwrites your changes.** `scripts/gen_pcb.py` writes the board
+> again from `scripts/design.py`. Edits made by hand in KiCad, or with StripForge's
+> buttons (**Build strips**, **Add links**), are lost. For a lasting change, edit
+> `scripts/design.py` and regenerate.
+
+**What StripForge does not cover**
+
+- It does not model the wires to the Arduino and the modules, or the thick bus wires
+  on strips **A** and **C**.
+- The 3D wires do not follow if you move parts.
+- Solder from the **[build guide](docs/BUILD_GUIDE.md)**.
 
 ## Play it in the simulator
 
@@ -213,9 +259,11 @@ Results from 2026-11-30:
 | Check | Result |
 |---|---|
 | Schematic electrical rules | 0 errors, 0 warnings |
-| Board design rules, compared with the schematic | 0 violations, 0 unconnected |
-| Wiring against the firmware (`scripts/verify_firmware.py`) | 213 of 213 pass |
-| Independent stripboard short/open check (`scripts/verify_build.py`) | 58 of 58 pass |
+| KiCad board design rules, compared with the schematic (`out/drc.rpt`) | 36 warnings, all `lib_footprint_issues` ("Holes" not found in library "StripForge"); 0 unconnected, 0 parity. It was 0 warnings before StripForge |
+| StripForge design rules (`out/drc_stripforge.rpt`) | clean: 0 shorts, 0 clearance, 0 unconnected, 0 parity; 36 expected stripboard-hole items filtered |
+| Wiring against the firmware (`scripts/verify_firmware.py`) | 213 passed, 0 failed |
+| Independent stripboard short/open check (`scripts/verify_build.py`) | 58 passed, 0 failed; self-test caught 76 of 76 table faults and 3 of 3 board faults |
+| Board generator run twice (`scripts/gen_pcb.py`) | identical board file |
 | Wokwi: first round, four-round reshuffle, LCD and strips | pass |
 | Wokwi: loss sequence | runs; fails a 1 ms servo timing check |
 
@@ -231,11 +279,16 @@ real parts. Details: [sim/SIMULATION.md](sim/SIMULATION.md).
 | `docs/` | Build guide, wire/cut/link tables (CSV), pictures |
 | `3d/`, `lib/` | 3D models, symbols and footprints |
 | `scripts/` | Generators and checks; `design.py` is the single source of truth |
+| `stripforge/` | StripForge settings (`stripboard.toml`, generated) and the plugin's own working files |
 | `sim/`, `wokwi/` | Simulation generator and ready-to-run project |
 | `out/` | Renders and check reports |
 
 <details>
 <summary>Regenerate after changing the design</summary>
+
+`gen_pcb.py` needs the [StripForge](#stripforge) plugin: its last step runs
+`gen_stripforge.py`, which draws the full board and checks it. To repeat only that
+step, run `scripts/gen_stripforge.py` with KiCad's Python.
 
 ```sh
 K="C:/Program Files/KiCad/10.0/bin"
@@ -249,7 +302,8 @@ python scripts/gen_docs.py
 "$K/python.exe" scripts/verify_build.py
 ```
 
-Do not hand-edit generated files, including this README.
+Do not hand-edit generated files, including this README and the boards: the next
+run overwrites them.
 </details>
 
 ## Safety

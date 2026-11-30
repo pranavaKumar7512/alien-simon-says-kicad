@@ -321,7 +321,7 @@ LINKS = [
 ]
 for _ref, _a, _b, _net, _colr, _sec in LINKS:
     PARTS.append(_part(
-        _ref, "LINK %s-%s" % (_a, _b), "alien:Wire_Link", {"1": _net, "2": _net},
+        _ref, "Link", "alien:Wire_Link", {"1": _net, "2": _net},  # StripForge's value
         "links", "alien:Link_" + _ref, holes={"1": [hole(_a)], "2": [hole(_b)]},
         section=_sec, desc="Insulated wire link %s to %s" % (_a, _b)))
 

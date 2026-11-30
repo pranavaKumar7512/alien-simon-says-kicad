@@ -1,0 +1,18 @@
+Links: 7 proposed for 7 needed; lengths pad-to-pad in inches (0.1" a pitch)
+  W1    A24 -> M24  (1.2")   alien:Link_W1            +5V  (kept)
+  W2    A59 -> AJ59 (3.5")   alien:Link_W2            +5V  (kept)
+  W3    S26 -> AI26 (1.6")   alien:Link_W3            GND_LOGIC  (kept)
+  W4    Y11 -> AG11 (0.8")   alien:Link_W4            BTN1  (kept)
+  W5    Z21 -> AG21 (0.7")   alien:Link_W5            BTN2  (kept)
+  W6   AA31 -> AG31 (0.6")   alien:Link_W6            BTN3  (kept)
+  W7   AB41 -> AG41 (0.5")   alien:Link_W7            BTN4  (kept)
+Link cut list (pad-to-pad): 7 length(s), 7 link(s)
+   Length  Qty  Links
+     0.5"    1  W7
+     0.6"    1  W6
+     0.7"    1  W5
+     0.8"    1  W4
+     1.2"    1  W1
+     1.6"    1  W3
+     3.5"    1  W2
+  Note: Lengths are the pad-to-pad span only. Remember to add wire for both legs: through the board, plus the bend and the solder or clinch (roughly 0.1" to 0.2" a leg).

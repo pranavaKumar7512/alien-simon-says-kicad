@@ -1,9 +1,11 @@
-"""Stripboard PCB (full build + one board per section), copper-strip 3D overlay,
-project files and the DRC report. Everything is derived from design.py.
+"""Stripboard PCB (full build + one board per section), step-board 3D strip
+overlays, project files and the DRC reports. Everything is derived from design.py.
 
 One command, from anywhere:
   "C:/Program Files/KiCad/10.0/bin/python.exe" scripts/gen_pcb.py
-Exit code is non-zero if the full board's DRC (with schematic parity) fails.
+The full board's strips, holes and cut markers are drawn by the StripForge KiCad
+plugin (gen_stripforge.py), which must be installed. Exit code is non-zero if
+StripForge's build or either DRC (with schematic parity) fails.
 """
 
 import json
@@ -20,6 +22,7 @@ sys.path.insert(0, HERE)
 import pcbnew                           # noqa: E402
 import design as d                      # noqa: E402
 import gen_footprints as fpl            # noqa: E402
+import gen_stripforge                   # noqa: E402
 from gen_footprints import mm, vec      # noqa: E402
 
 PROJ = fpl.PROJ
@@ -338,40 +341,46 @@ def build_board(path, parts, cuts, modules, overlay, suffix, nets, desc, title,
             if keep is None or pin in keep:
                 taken.update(holes)
 
-    # every other hole of the 60 x 36 grid
-    grid_name = "Grid_" + suffix
-    pcbnew.KIID.SeedGenerator(sum(map(ord, suffix)) + 5000)
-    grid = fpl.new_footprint(board, grid_name, "Stripboard holes and copper strips",
-                             "stripboard%s.wrl" % ("" if suffix == "all" else "_" + suffix),
-                             True)
-    grid_nets = []
-    for r in range(d.ROWS):
-        for c in range(1, d.COLS + 1):
-            if (c, r) in taken:
-                continue
-            seg = copper.seg_of.get((c, r))
-            live = seg in copper.nets
-            x, y = d.hole_xy((c, r))
-            fpl.add_pad(grid, d.hole_name((c, r)), x, y,
-                        "strip" if live else "hole")
-            if live:
-                grid_nets.append((d.hole_name((c, r)), copper.nets[seg]))
-    fpl.save(grid)
-    grid = place(board, grid_name, "GRID", grid_name, 0, 0)
-    by_name = dict(grid_nets)
-    for pad in grid.Pads():
-        if pad.GetNumber() in by_name:
-            pad.SetNet(net(by_name[pad.GetNumber()]))
-    write_stripboard_wrl("stripboard%s.wrl" % ("" if suffix == "all" else "_" + suffix),
-                         copper, taken)
+    # The full board's holes, strips and cut markers are drawn afterwards by
+    # StripForge (gen_stripforge.py). The step boards are drawn here.
+    full = suffix == "all"
+    if not full:
+        # every other hole of the 60 x 36 grid
+        grid_name = "Grid_" + suffix
+        pcbnew.KIID.SeedGenerator(sum(map(ord, suffix)) + 5000)
+        grid = fpl.new_footprint(board, grid_name, "Stripboard holes and copper strips",
+                                 "stripboard_%s.wrl" % suffix, True)
+        grid_nets = []
+        for r in range(d.ROWS):
+            for c in range(1, d.COLS + 1):
+                if (c, r) in taken:
+                    continue
+                seg = copper.seg_of.get((c, r))
+                live = seg in copper.nets
+                x, y = d.hole_xy((c, r))
+                fpl.add_pad(grid, d.hole_name((c, r)), x, y,
+                            "strip" if live else "hole")
+                if live:
+                    grid_nets.append((d.hole_name((c, r)), copper.nets[seg]))
+        fpl.save(grid)
+        grid = place(board, grid_name, "GRID", grid_name, 0, 0)
+        by_name = dict(grid_nets)
+        for pad in grid.Pads():
+            if pad.GetNumber() in by_name:
+                pad.SetNet(net(by_name[pad.GetNumber()]))
+        write_stripboard_wrl("stripboard_%s.wrl" % suffix, copper, taken)
 
-    # copper strips (underside) with a mask opening per live segment
+    # copper strips (underside) and the mask openings that make them visible;
+    # the full board gets an opening on every piece, used or not
+    if full:                            # step boards keep their earlier IDs
+        pcbnew.KIID.SeedGenerator(sum(map(ord, suffix)) + 9000)
     for i, (r, a, b) in enumerate(copper.segments):
-        if i not in copper.nets:
-            continue
-        for c in range(a, b):
-            track(board, d.hole_xy((c, r)), d.hole_xy((c + 1, r)), pcbnew.B_Cu,
-                  d.STRIP_WIDTH, net(copper.nets[i]))
+        if not full:
+            if i not in copper.nets:
+                continue
+            for c in range(a, b):
+                track(board, d.hole_xy((c, r)), d.hole_xy((c + 1, r)), pcbnew.B_Cu,
+                      d.STRIP_WIDTH, net(copper.nets[i]))
         (x1, y), (x2, _) = d.hole_xy((a, r)), d.hole_xy((b, r))
         s = pcbnew.PCB_SHAPE(board)
         s.SetShape(pcbnew.SHAPE_T_RECT)
@@ -382,9 +391,10 @@ def build_board(path, parts, cuts, modules, overlay, suffix, nets, desc, title,
         s.SetWidth(0)
         board.Add(s)
 
-    # wire links: component-side track that runs between two hole columns
+    # step boards only: wire links also drawn as a component-side track (on the
+    # full board the link footprint itself joins its two pads)
     for p in parts:
-        if p["symbol"] != "alien:Wire_Link":
+        if full or p["symbol"] != "alien:Wire_Link":
             continue
         (x, y1), (_, y2) = d.hole_xy(p["holes"]["1"][0]), d.hole_xy(p["holes"]["2"][0])
         mid = x + LINK_OFFSET if p["holes"]["1"][0][0] < d.COLS else x - LINK_OFFSET
@@ -473,6 +483,7 @@ def step_boards():
 
 
 def main():
+    gen_stripforge.plugin_dir()     # stop before writing anything if it is missing
     fpl.build()
     nets, desc, source = schematic_data()
     print("nets:", source)
@@ -529,14 +540,8 @@ def main():
         fpl.write_fp_lib_table(out, "${KIPRJMOD}/../../lib/alien.pretty")
         print("step", folder, len(trimmed), "parts,", sorted(involved))
 
-    report = os.path.join(PROJ, "out", "drc.rpt")
-    result = subprocess.run(
-        [KICLI, "pcb", "drc", "--severity-all", "--schematic-parity",
-         "--exit-code-violations", "-o", report, pcb], capture_output=True, text=True)
-    print(result.stdout.strip())
-    print(result.stderr.strip())
     print("ignored DRC rules:", IGNORED_RULES or "none added")
-    return result.returncode
+    return gen_stripforge.build()
 
 
 if __name__ == "__main__":

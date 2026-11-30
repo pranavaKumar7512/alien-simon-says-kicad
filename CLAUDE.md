@@ -9,13 +9,18 @@ KiCad 10 build plan: Alien Simon Says hand-wired on a 160 x 100 mm stripboard
 - `gen_schematic.py` / `gen_pcb.py` + `gen_footprints.py` / `gen_3d.py` + `vrml_*.py` /
   `render.py` / `gen_docs.py` - generators. `verify_firmware.py`, `verify_build.py` -
   independent checks (must not import design.py).
-- `3d/stripboard*.wrl` belong to gen_pcb.py; other `3d/*.wrl` to gen_3d.py.
+- `gen_stripforge.py` - last step of `gen_pcb.py` (also runs alone): StripForge draws the
+  full board's strips, holes and cut markers, then DRC. Needs the StripForge KiCad plugin
+  installed (tested 0.3.0). `stripforge/` holds its generated `stripboard.toml`.
+- `3d/stripboard_<step>.wrl` (step boards, old drawing method) belong to gen_pcb.py;
+  the full board's strips come from the StripForge step. Other `3d/*.wrl` belong to gen_3d.py.
 - `docs/` build guide + CSVs; `build-steps/` per-circuit boards; `sim/` Wokwi.
 - `out/` reports and renders; `out/work-*` scratch.
 
 ## Rules
 - Firmware in `../alien-simon-says` is the electrical truth. Never edit it from here.
-- Do not hand-edit generated files. Commands are in README "Change something".
+- Do not hand-edit generated files. Commands are in README "Regenerate after changing the
+  design".
 - Never print `WOKWI_CLI_TOKEN`. No power-up approval exists.
 
 ## Lab notes - what not to do
@@ -26,3 +31,5 @@ KiCad 10 build plan: Alien Simon Says hand-wired on a 160 x 100 mm stripboard
 - Netlist export drops `(on_board no)` symbols: export from a flipped copy.
 - Don't say the grounds join only in the Uno: the MDD3A joins them too.
 - Wokwi tests: `wait-serial` misses output printed during a preceding delay.
+- Don't fix the board in KiCad or with StripForge's buttons: `gen_pcb.py` overwrites it.
+  Change `design.py`. Plugin logs in `stripforge/` hold local paths: never commit them.

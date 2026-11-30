@@ -1,8 +1,115 @@
 ** Drc report for alien-simon-says.kicad_pcb **
-** Created on 2026-11-30T16:44:03 **
 ** Report includes: Errors, Warnings, Exclusions **
 
-** Found 0 DRC violations **
+** Found 36 DRC violations **
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 140.5500 mm): Footprint SF_HOLES_A
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 143.0900 mm): Footprint SF_HOLES_B
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 145.6300 mm): Footprint SF_HOLES_C
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 148.1700 mm): Footprint SF_HOLES_D
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 150.7100 mm): Footprint SF_HOLES_E
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 153.2500 mm): Footprint SF_HOLES_F
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 155.7900 mm): Footprint SF_HOLES_G
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 158.3300 mm): Footprint SF_HOLES_H
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 160.8700 mm): Footprint SF_HOLES_I
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 163.4100 mm): Footprint SF_HOLES_J
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 165.9500 mm): Footprint SF_HOLES_K
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 168.4900 mm): Footprint SF_HOLES_L
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 171.0300 mm): Footprint SF_HOLES_M
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 173.5700 mm): Footprint SF_HOLES_N
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 176.1100 mm): Footprint SF_HOLES_O
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 178.6500 mm): Footprint SF_HOLES_P
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 181.1900 mm): Footprint SF_HOLES_Q
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 183.7300 mm): Footprint SF_HOLES_R
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 186.2700 mm): Footprint SF_HOLES_S
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 188.8100 mm): Footprint SF_HOLES_T
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 191.3500 mm): Footprint SF_HOLES_U
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 193.8900 mm): Footprint SF_HOLES_V
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 196.4300 mm): Footprint SF_HOLES_W
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 198.9700 mm): Footprint SF_HOLES_X
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 201.5100 mm): Footprint SF_HOLES_Y
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 204.0500 mm): Footprint SF_HOLES_Z
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 206.5900 mm): Footprint SF_HOLES_AA
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 209.1300 mm): Footprint SF_HOLES_AB
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 211.6700 mm): Footprint SF_HOLES_AC
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 214.2100 mm): Footprint SF_HOLES_AD
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 216.7500 mm): Footprint SF_HOLES_AE
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 219.2900 mm): Footprint SF_HOLES_AF
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 221.8300 mm): Footprint SF_HOLES_AG
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 224.3700 mm): Footprint SF_HOLES_AH
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 226.9100 mm): Footprint SF_HOLES_AI
+[lib_footprint_issues]: Footprint 'Holes' not found in library 'StripForge'
+    Local override; warning
+    @(115.0700 mm, 229.4500 mm): Footprint SF_HOLES_AJ
 
 ** Found 0 unconnected pads **
 

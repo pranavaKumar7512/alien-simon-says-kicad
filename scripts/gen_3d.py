@@ -1,4 +1,4 @@
-"""Generate PROJ/3d/*.wrl (all models except stripboard.wrl) from design.py.
+"""Generate PROJ/3d/*.wrl (all models except stripboard_*.wrl) from design.py.
 
 Run from anywhere:
   "C:/Program Files/KiCad/10.0/bin/python.exe" scripts/gen_3d.py

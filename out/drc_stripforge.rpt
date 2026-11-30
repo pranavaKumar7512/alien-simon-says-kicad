@@ -1,0 +1,5 @@
+StripForge DRC: alien-simon-says.kicad_pcb (kicad-cli 10.0.8)
+  shorts 0, clearance 0, unconnected 0, parity 0, stripboard rules 0, other errors 0
+  filtered (expected): 0 track_dangling (dead strip ends), 36 stripboard-hole item(s) (holes under parts, generated footprint)
+  parity: checked against the schematic
+Result: clean

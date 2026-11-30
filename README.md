@@ -41,6 +41,13 @@ only that circuit's wires. Pictures of every view are in `out/renders/`
 | 7 | `07-servo` | Servo |
 | 8 | `08-motor` | Motor driver and motor |
 
+## Play it in the simulator
+
+`wokwi/` is a ready-to-run Wokwi project: the game code on the circuit generated
+from the stripboard wiring. See [wokwi/README.md](wokwi/README.md). Build it
+first with `python sim/make_wokwi_project.py` (compiled firmware is not stored
+in Git).
+
 ## Build it
 
 Follow **`docs/BUILD_GUIDE.md`**: how to read hole names (`A9`, `AI12`), where

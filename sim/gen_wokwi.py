@@ -126,6 +126,7 @@ connections.append(["led-start:C", "button-start:2.r", "black", []])
 diagram = json.loads((GAME / "diagram.json").read_text(encoding="utf-8"))
 diagram["parts"] = [p for p in diagram["parts"] if p["id"] != "bb1"]
 diagram["connections"] = connections
+diagram["author"] = "Alien Simon Says"  # no personal name in published files
 missing = sorted(WOKWI[k] for k in WOKWI if k not in parent)
 
 if RUN.exists():

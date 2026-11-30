@@ -1,0 +1,4 @@
+section,from_ref,from_pin,to_ref,to_pin,net,colour
+power,PS1,1,F1,1,+5V_IN,#FF0000
+motor,U2,6,M2,1,MOTOR_OUT_A,#FF0000
+motor,U2,7,M2,2,MOTOR_OUT_B,#000000

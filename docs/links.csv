@@ -1,0 +1,8 @@
+step,section,ref,hole_a,hole_b,net,colour
+2,sound,W1,A24,M24,+5V,#FF0000
+5,lcd,W2,A59,AJ59,+5V,#FF0000
+2,sound,W3,S26,AI26,GND_LOGIC,#000000
+3,buttons,W4,Y11,AG11,BTN1,#0000FF
+3,buttons,W5,Z21,AG21,BTN2,#FFA500
+3,buttons,W6,AA31,AG31,BTN3,#808080
+3,buttons,W7,AB41,AG41,BTN4,#FFFF00

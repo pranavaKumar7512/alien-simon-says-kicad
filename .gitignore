@@ -1,0 +1,21 @@
+# secrets and local settings
+.env
+.env.*
+*.kicad_prl
+*.lck
+~*
+.claude/
+
+# scratch, logs and simulator build copies (contain local paths)
+out/work-*/
+out/smoke.txt
+out/design_review.md
+sim/run/
+sim/*.out
+sim/*.log
+sim/shot.yaml
+
+__pycache__/
+*.py[cod]
+*-backups/
+sim/shots/*.out

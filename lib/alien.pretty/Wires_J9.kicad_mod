@@ -1,0 +1,94 @@
+(footprint "Wires_J9"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Wire ends soldered into the stripboard")
+	(property "Reference" "REF**"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "0e76c47a-c99e-48cd-8841-5f7d09ab9d54")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "Wires_J9"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "216a19eb-a032-423d-926c-47ad78b0176f")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "baeacd12-042a-45b9-bc5f-b9e13b90bdbd")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "cd20baf1-b168-4b76-bd54-c8fce3f022e2")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(pad "1" thru_hole circle
+		(at 0 0)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "7df4969f-8b31-4cc5-917c-024c1e5cb149")
+	)
+	(pad "2" thru_hole circle
+		(at 0 -30.48)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "a1499c9b-ca80-4d3f-8209-8e339c856c26")
+	)
+	(pad "3" thru_hole circle
+		(at 0 -27.94)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "9cc882b3-faeb-427a-96ac-8a4cfe5b3641")
+	)
+	(pad "4" thru_hole circle
+		(at 0 -86.36)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "6e2000d0-3c4c-4d0c-9625-1d916d611db7")
+	)
+	(pad "5" thru_hole circle
+		(at 0 -81.28)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "1c58bec4-9eed-4c61-86e9-159e123213df")
+	)
+	(embedded_fonts no)
+)

@@ -1,0 +1,27 @@
+# alien-simon-says-ki-cad
+
+KiCad 10 build plan: Alien Simon Says hand-wired on a 160 x 100 mm stripboard
+(strips along 160 mm, user-confirmed 2026-11-30). Read `README.md`. Not a git repo.
+
+## Map
+- `scripts/design.py` - single source of truth, self-checking. Everything imports it.
+- `gen_schematic.py` / `gen_pcb.py` + `gen_footprints.py` / `gen_3d.py` + `vrml_*.py` /
+  `render.py` / `gen_docs.py` - generators. `verify_firmware.py`, `verify_build.py` -
+  independent checks (must not import design.py).
+- `3d/stripboard*.wrl` belong to gen_pcb.py; other `3d/*.wrl` to gen_3d.py.
+- `docs/` build guide + CSVs; `build-steps/` per-circuit boards; `sim/` Wokwi.
+- `out/` reports and renders; `out/work-*` scratch.
+
+## Rules
+- Firmware in `../alien-simon-says` is the electrical truth. Never edit it from here.
+- Do not hand-edit generated files. Commands are in README "Change something".
+- Never print `WOKWI_CLI_TOKEN`. No power-up approval exists.
+
+## Lab notes - what not to do
+- Don't design a board before asking the board's size AND copper pattern: a custom
+  250 x 172 PCB was started, then thrown away.
+- Don't use stock `Module:Arduino_UNO_R3` as a top-side shield pattern: mirrored.
+- DFPlayer rows are 17.78 mm, not 15.24 mm (DFRobot dimension drawing).
+- Netlist export drops `(on_board no)` symbols: export from a flipped copy.
+- Don't say the grounds join only in the Uno: the MDD3A joins them too.
+- Wokwi tests: `wait-serial` misses output printed during a preceding delay.

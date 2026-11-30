@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "alien")(type "KiCad")(uri "${KIPRJMOD}/lib/alien.pretty")(options "")(descr "Alien Simon Says stripboard footprints"))
+)

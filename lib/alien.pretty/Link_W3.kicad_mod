@@ -1,0 +1,70 @@
+(footprint "Link_W3"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Insulated wire link S26 to AI26")
+	(property "Reference" "REF**"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "9b1e5b54-6a62-4eca-8a1b-4d66431cbff6")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "Link_W3"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "969e7f74-1bf2-46b5-a517-97a0119b52ee")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e71cc4da-e822-42a5-93bc-fb89b8b47ce8")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "a049a717-deef-44f0-8f3e-2c61e4fdc029")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(pad "1" thru_hole circle
+		(at 0 0)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "8f3800fd-c008-4af9-aba3-ae90a09a11fd")
+	)
+	(pad "2" thru_hole circle
+		(at 0 40.64)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "b0ee3bfc-c5a6-42d9-804e-08e53c0d1dae")
+	)
+	(embedded_fonts no)
+)

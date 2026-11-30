@@ -1,7 +1,8 @@
 # alien-simon-says-ki-cad
 
 KiCad 10 build plan: Alien Simon Says hand-wired on a 160 x 100 mm stripboard
-(strips along 160 mm, user-confirmed 2026-11-30). Read `README.md`. Not a git repo.
+(strips along 160 mm, user-confirmed 2026-11-30). Read `README.md`. Git repo, branch `main`, PUBLIC on GitHub
+(pranavaKumar7512/alien-simon-says-kicad): never commit secrets, `.env` or local paths.
 
 ## Map
 - `scripts/design.py` - single source of truth, self-checking. Everything imports it.

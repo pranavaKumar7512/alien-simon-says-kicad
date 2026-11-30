@@ -6,9 +6,11 @@ two-ground wiring of the project's README/diagram.json and module pinouts
 written below. Components are found by symbol and value text, wire landing
 groups by their connectivity, never by reference designator.
 
-Stripboard build: the Uno and all modules are off board; every module is wired
-into one landing group; the supply +5 V passes through an inline fuse; load and
-logic ground are separate nets that meet only inside modules (the Uno).
+Wiring-only stripboard build: the Uno, all modules and all switches are off
+board; every one is wired into its own landing group, except the speaker, which
+is wired straight to the DFPlayer. The supply +5 V lands directly on the +5V
+net (no fuse, no bulk capacitor: owner's decision); load and logic ground are
+separate nets that meet only inside modules (the Uno).
 
 Run with KiCad's Python:
   python.exe scripts/verify_firmware.py [netlist] [--export] [--pcb board.kicad_pcb]
@@ -212,7 +214,7 @@ def kind_of(c):
         return "motor"
     if part == "Wire_Link":
         return "link"
-    if part.startswith("Fuse"):
+    if part.startswith("Fuse") or part.startswith("Polyfuse"):
         return "fuse"
     if part.startswith("Conn_") or part.startswith("Screw_Terminal"):
         return "connector"
@@ -227,8 +229,9 @@ def kind_of(c):
     return "unknown"
 
 
-OFF_BOARD_KINDS = {"uno", "fuse", "strip", "lcd", "speaker", "barrel", "start",
-                   "driver", "servo", "motor"}
+OFF_BOARD_KINDS = {"uno", "dfplayer", "switch", "strip", "lcd", "speaker", "barrel",
+                   "start", "driver", "servo", "motor"}
+ON_BOARD_KINDS = {"resistor", "link", "connector", "mechanical"}  # wiring only
 PASS_THROUGH = {"connector", "link"}  # landing groups and wire links add no function
 
 
@@ -261,7 +264,8 @@ def verify_netlist(nl, fw, uno):
 
     print("\n== inventory ==")
     expect = {"uno": 1, "dfplayer": 1, "strip": 4, "lcd": 1, "speaker": 1, "barrel": 1,
-              "start": 1, "driver": 1, "servo": 1, "motor": 1, "switch": 4, "fuse": 1}
+              "start": 1, "driver": 1, "servo": 1, "motor": 1, "switch": 4, "resistor": 1,
+              "fuse": 0, "capacitor": 0}
     for k, n in expect.items():
         check(len(by.get(k, [])) == n, "netlist has %d x %s" % (n, k), "found %s" % by.get(k, []))
     check(not by.get("unknown"), "no unrecognised components",
@@ -289,7 +293,7 @@ def verify_netlist(nl, fw, uno):
     print("\n== supply rails and grounds ==")
     v5 = nl.net(u, "5")
     gnd_pins = sorted((n for n, nm in uno.items() if nm == "GND"), key=int)
-    b, f = one("barrel"), one("fuse")
+    b = one("barrel")
     load = netof(b, "GND")
     uno_gnds = {nl.net(u, n) for n in gnd_pins} - {None}
     others = uno_gnds - {load}
@@ -304,13 +308,8 @@ def verify_netlist(nl, fw, uno):
     if not ok:
         return kinds
     feed = netof(b, "5V")
-    ends = [nl.net(f, "1"), nl.net(f, "2")] if f else []
-    check(feed and feed != v5 and sorted(map(str, ends)) == sorted([str(feed), str(v5)]),
-          "inline fuse is in series between the supply 5V and the +5V net",
-          "barrel %s, fuse %s" % (feed, ends))
-    if feed and f:
-        check(sorted(r for r, _ in nl.nets[feed]) == sorted([b, f]),
-              "unfused supply net touches only the barrel breakout and the fuse", nl.show(feed))
+    check(feed and feed == v5, "supply 5V (barrel breakout) lands directly on the +5V net",
+          "barrel %s, +5V %s" % (feed, v5))
     grounds = {load, logic}
 
     connectors = by.get("connector", [])
@@ -387,6 +386,10 @@ def verify_netlist(nl, fw, uno):
             nums = arduino_numbers(uno, ardu)
             members(name, {(u, n) for n in nums} |
                     {(ref, p) for p in nl.comps[ref]["pins"] if nl.net(ref, p) == name}, label)
+        check(len(nl.comps[ref]["pins"]) == 2, "%s: switch %s has two terminals" % (label, ref),
+              str(nl.comps[ref]["pins"]))
+        if ok:
+            via_group([name, logic], label)
 
     print("\n== start button ==")
     s = one("start")
@@ -428,6 +431,7 @@ def verify_netlist(nl, fw, uno):
               "DFPlayer module pin 10 (internal GND) is open or on logic GND",
               str(nl.net(df, DFPLAYER_GND2)))
         power(df, "VCC", v5, "+5V")
+        via_group([v5, netof(df, "RX"), netof(df, "TX"), logic], "DFPlayer")
         used = set(DFPLAYER_PINOUT.values()) | {DFPLAYER_GND, DFPLAYER_GND2}
         stray = {p: nl.net(df, p) for p in nl.comps[df]["pins"] if p not in used and nl.net(df, p)}
         check(not stray, "unused DFPlayer pins are not connected", str(stray))
@@ -455,9 +459,12 @@ def verify_netlist(nl, fw, uno):
               "SPK1/SPK2 never touch GND, +5V or any Uno pin", str(spk))
         for i, name in enumerate(spk, 1):
             if name:
-                members(name, {(df, pin(df, "SPK%d" % i))} |
-                        {(sp, p) for p in ("1", "2") if nl.net(sp, p) == name}, "SPK%d" % i)
-        via_group(spk, "speaker")
+                nodes = nl.nets.get(name, [])
+                want = {(df, pin(df, "SPK%d" % i))} | \
+                    {(sp, p) for p in ("1", "2") if nl.net(sp, p) == name}
+                check(len(nodes) == 2 and set(nodes) == want,
+                      "SPK%d connects only DFPlayer and speaker (off board, no board wiring)" % i,
+                      nl.show(name))
 
     print("\n== motor driver and motor ==")
     d, m = one("driver"), one("motor")
@@ -503,17 +510,8 @@ def verify_netlist(nl, fw, uno):
         power(lcd, "GND", logic, "logic GND")
         via_connector(lcd, ["SCL", "SDA", "VCC", "GND"], "Grove LCD")
 
-    print("\n== power entry, capacitor, Uno wires, links ==")
+    print("\n== power entry, Uno wires, links ==")
     via_group([v5, load], "5 V power input")
-    caps = by.get("capacitor", [])
-    check(caps, "bulk capacitor is fitted (README: 470-1000 uF at the motor driver)")
-    for r in caps:
-        check(nl.net(r, "1") == v5 and nl.net(r, "2") == load,
-              "capacitor %s: pin 1 (+) on +5V, pin 2 on load GND" % r,
-              "%s / %s" % (nl.net(r, "1"), nl.net(r, "2")))
-        m = re.match(r"\s*([\d.]+)\s*[uU\u00b5]", nl.comps[r]["value"])
-        check(m and 470 <= float(m.group(1)) <= 1000, "capacitor %s value is 470-1000 uF" % r,
-              nl.comps[r]["value"])
     via_group([nl.net(u, n) for n in uno if nl.net(u, n)], "Arduino Uno")
     for r in by.get("link", []):
         sides = {nl.net(r, p) for p in nl.comps[r]["pins"]}
@@ -523,7 +521,7 @@ def verify_netlist(nl, fw, uno):
           str({c: conn_nets[c] for c in loose}))
     for ref, k in sorted(kinds.items()):
         for p, name in sorted(nl.comps[ref]["pins"].items()):
-            if k not in ("uno", "barrel") and name in ("5V", "+5V", "VCC", "V+", "VB+") and nl.net(ref, p) != v5:
+            if k != "uno" and name in ("5V", "+5V", "VCC", "V+", "VB+") and nl.net(ref, p) != v5:
                 check(False, "%s pin %s (%s) must be on +5V" % (ref, p, name), str(nl.net(ref, p)))
             if k != "uno" and name in ("GND", "VB-") and nl.net(ref, p) not in grounds:
                 check(False, "%s pin %s (%s) must be on a ground net" % (ref, p, name), str(nl.net(ref, p)))
@@ -548,7 +546,7 @@ def verify_netlist(nl, fw, uno):
     return kinds
 
 
-def verify_pcb(path, nl, kinds):
+def verify_pcb(path, nl, kinds, fw_buttons, uno_pins):
     import pcbnew
 
     print("\n== PCB %s ==" % path)
@@ -559,6 +557,11 @@ def verify_pcb(path, nl, kinds):
     for f in board.GetFootprints():
         fps.setdefault(f.GetReference(), []).append(f)
     on_board = sorted(r for r, k in kinds.items() if k not in OFF_BOARD_KINDS)
+    other = ["%s=%s" % (r, kinds[r]) for r in on_board if kinds[r] not in ON_BOARD_KINDS]
+    check(not other, "netlist: only resistors, wire links and landing groups belong on the board",
+          ", ".join(other))
+    placed = ["%s=%s" % (r, k) for r, k in sorted(kinds.items()) if k in OFF_BOARD_KINDS and r in fps]
+    check(not placed, "no module or switch has a footprint on the board", ", ".join(placed))
 
     for ref in on_board:
         if kinds[ref] == "mechanical" and ref not in fps:
@@ -604,15 +607,23 @@ def verify_pcb(path, nl, kinds):
     def mm(p):
         return (pcbnew.ToMM(p.x), pcbnew.ToMM(p.y))
 
-    switches = []
-    for r in on_board:
+    uno_ref = next(r for r, k in kinds.items() if k == "uno")
+    spots = []
+    for r, k in sorted(kinds.items()):
         m = re.search(r"(\d)", nl.comps[r]["value"])
-        if kinds[r] == "switch" and m and r in fps:
-            xs = [mm(p.GetPosition())[0] for p in fps[r][0].Pads()]
-            switches.append((int(m.group(1)), sum(xs) / len(xs)))
-    if len(switches) == 4:
-        xs = [x for _, x in sorted(switches)]
-        check(xs == sorted(xs) and len(set(xs)) == 4, "play buttons 1-4 run left to right on the board", str(xs))
+        if k != "switch" or not m or not 1 <= int(m.group(1)) <= len(fw_buttons):
+            continue
+        i = int(m.group(1))
+        nets = {nl.net(uno_ref, n) for n in arduino_numbers(uno_pins, fw_buttons[i - 1])} - {None}
+        # this button's own two-hole landing group (the Uno's group is far larger)
+        xs = [mm(p.GetPosition())[0] for c in on_board
+              if kinds[c] == "connector" and len(nl.comps[c]["pins"]) == 2 and c in fps
+              for p in fps[c][0].Pads() if p.GetNetname() in nets]
+        if len(xs) == 1:
+            spots.append((i, xs[0]))
+    xs = [x for _, x in sorted(spots)]
+    check(len(spots) == 4 and xs == sorted(xs) and len(set(xs)) == 4,
+          "play button 1-4 signal wires land left to right on the board", str(sorted(spots)))
 
 
 def export_netlist():
@@ -661,7 +672,7 @@ def main():
     nl = Netlist(path)
     kinds = verify_netlist(nl, fw, uno)
     if args.pcb:
-        verify_pcb(Path(args.pcb), nl, kinds)
+        verify_pcb(Path(args.pcb), nl, kinds, fw["buttons"][:4], uno)
     failed = results.count(False)
     print("\nSUMMARY: %d passed, %d failed, %d assertions -> %s"
           % (results.count(True), failed, len(results), "FAIL" if failed else "PASS"))

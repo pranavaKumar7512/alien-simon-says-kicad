@@ -2,10 +2,17 @@
 
 KiCad cannot run Arduino firmware (its simulator is analogue SPICE), so the
 game runs in Wokwi on a circuit generated **only from the stripboard build
-tables** in `../docs` (wires, links, track cuts, part leads). The firmware is
+tables** in `../docs` (wires, links, part leads, and track cuts if any). The firmware is
 the unchanged sketch from `../../alien-simon-says`.
 
-## Results, 2026-11-30 (seed 0xFA4CB77D)
+## Results
+
+**Not run on this wiring-only variant.** The project in `../wokwi` was rebuilt and
+compiles, and its diagram has the same electrical connections as the one used for
+the results below. Those results and the screenshots in `shots/` come from the
+earlier design with modules soldered on the board (`main` branch).
+
+### Earlier design, 2026-11-30 (seed 0xFA4CB77D)
 
 | Check | Result | What it proves about the wiring |
 |---|---|---|
@@ -17,8 +24,8 @@ the unchanged sketch from `../../alien-simon-says`.
 
 **Not proven by simulation:** servo and motor wiring (their parts are visual
 stand-ins; the game only logs what it commands; wiring is covered by
-`../scripts/verify_build.py`), power, current, voltage drop, the fuse and
-capacitor, soldering, and your actual modules.
+`../scripts/verify_build.py`), power, current, voltage drop, soldering, and your
+actual modules.
 
 ## Corrections made to the test runner (simulation copy only)
 

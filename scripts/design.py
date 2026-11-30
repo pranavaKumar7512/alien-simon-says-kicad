@@ -1,8 +1,10 @@
 """Single source of truth for the Alien Simon Says KiCad project.
 
 The game is HAND-WIRED on a 160 x 100 mm STRIPBOARD whose copper strips run
-along the 160 mm side (user confirmed 2026-11-30). The Uno sits BESIDE the
-board; every module is wired to holes on the board. Every generator (symbols,
+along the 160 mm side (user confirmed 2026-11-30). WIRING-ONLY variant: the
+board carries wires, wire links, R1 and the holes where wires to off-board
+modules and switches are soldered. Nothing else is soldered on it. There is no
+fuse and no bulk capacitor (user decision). Every generator (symbols,
 schematic, footprints, PCB, 3D models, docs, checks) imports this module.
 Pure Python, no dependencies (KiCad Python 3.11 and system Python).
 
@@ -23,8 +25,8 @@ Each row is one copper strip (on the underside), broken only at CUTS.
 import uuid
 
 PROJECT = "alien-simon-says"
-TITLE = "Alien Simon Says - stripboard build"
-REVISION = "2.0"
+TITLE = "Alien Simon Says - stripboard build (wiring only)"
+REVISION = "3.0"
 DATE = "2026-11-30"
 COMPANY = "NeoPixel Simon-says game - Arduino Uno R3"
 
@@ -88,12 +90,12 @@ def sym_uuid(ref):
 # --------------------------------------------------------------------------
 CUSTOM_SYMBOLS = {
     "DFPlayer_Mini": {
-        "desc": "MP3-TF-16P DFPlayer Mini audio module (socketed on the board)",
+        "desc": "MP3-TF-16P DFPlayer Mini audio module (off board, wired)",
         "pins": [
             ("1", "VCC", "power_in", "L"), ("2", "RX", "input", "L"),
             ("3", "TX", "output", "L"), ("4", "DAC_R", "passive", "L"),
-            ("5", "DAC_L", "passive", "L"), ("6", "SPK1", "passive", "L"),
-            ("7", "GND", "power_in", "L"), ("8", "SPK2", "passive", "L"),
+            ("5", "DAC_L", "passive", "L"), ("6", "SPK1", "passive", "R"),
+            ("7", "GND", "power_in", "L"), ("8", "SPK2", "passive", "R"),
             ("9", "IO1", "passive", "R"), ("10", "GND2", "passive", "R"),
             ("11", "IO2", "passive", "R"), ("12", "ADKEY1", "passive", "R"),
             ("13", "ADKEY2", "passive", "R"), ("14", "USB+", "passive", "R"),
@@ -143,7 +145,11 @@ CUSTOM_SYMBOLS = {
     },
     "Barrel_Breakout": {
         "desc": "Female DC barrel jack to 2-screw-terminal breakout, regulated 5 V in",
-        "pins": [("1", "5V", "passive", "R"), ("2", "GND", "passive", "R")],
+        "pins": [("1", "5V", "passive", "L"), ("2", "GND", "passive", "L")],
+    },
+    "SW_Push_2W": {
+        "desc": "2-leg momentary push button, off board (the legs are interchangeable)",
+        "pins": [("1", "SIG", "passive", "L"), ("2", "GND", "passive", "L")],
     },
     "Wire_Link": {
         "desc": "Insulated wire link soldered between two stripboard holes",
@@ -153,8 +159,7 @@ CUSTOM_SYMBOLS = {
 
 # --------------------------------------------------------------------------
 # Nets
-#   +5V_IN     barrel breakout 5V -> inline fuse
-#   +5V        strips A (and AJ, DF row), after the fuse
+#   +5V        strips A (and AJ, M), straight from the barrel breakout (no fuse)
 #   GND_LOAD   strip C : breakout GND, strips, servo, motor power return
 #   GND_LOGIC  strip AI: Uno logic GND, LCD, DFPlayer, buttons, Start, MDD3A GND
 # GND_LOAD and GND_LOGIC are separate strips. They join off the board: inside
@@ -223,10 +228,11 @@ _DFP = {str(i): None for i in range(1, 17)}
 _DFP.update({"1": "+5V", "2": "MP3_RX", "3": "MP3_TX", "6": "SPK1",
              "7": "GND_LOGIC", "8": "SPK2"})
 # Pin rows 17.78 mm (7 holes) apart: DFRobot DFR0299 dimension drawing
-# (module 20.32 x 20.32 mm, 2.54 mm pin pitch).
-DF_COL_L, DF_COL_R, DF_ROW0 = 28, 35, row("M")
-_DFH = {str(i + 1): [(DF_COL_L, DF_ROW0 + i)] for i in range(8)}
-_DFH.update({str(9 + i): [(DF_COL_R, DF_ROW0 + 7 - i)] for i in range(8)})
+# (module 20.32 x 20.32 mm, 2.54 mm pin pitch). Only used to draw the module.
+DF_ROW_SPACING = 7 * PITCH
+
+# Play buttons, left to right = Button 1 to 4: (signal hole, ground hole)
+BUTTON_HOLES = [("Y11", "AI12"), ("Z21", "AI22"), ("AA31", "AI32"), ("AB41", "AI42")]
 
 PARTS = [
     _part("A1", "Arduino Uno R3", "MCU_Module:Arduino_UNO_R3", _UNO, "uno",
@@ -234,40 +240,23 @@ PARTS = [
     _land("J1", "UNO WIRES", [("%s%d" % (r, UNO_WIRE_COL), net)
                               for r, _, _, net, _, _ in UNO_WIRES], "uno", "power"),
 
+    _land("J7", "DFPLAYER WIRES", [("M28", "+5V"), ("N28", "MP3_RX"),
+                                   ("O28", "MP3_TX"), ("S28", "GND_LOGIC")],
+          "audio", "sound"),
     _part("U1", "DFPlayer Mini (MP3-TF-16P)", "alien:DFPlayer_Mini", _DFP, "audio",
-          "alien:DFPlayer_Socket", holes=_DFH, section="sound",
-          model="dfplayer.wrl", desc="Two 1x8 female headers, 7 holes (17.78 mm) apart"),
+          on_board=False, section="sound",
+          desc="Beside the board: +5V, GND, RX, TX to the board; speaker on SPK1/SPK2"),
     _part("R1", "1k", "Device:R", {"1": "UNO_D11", "2": "MP3_RX"}, "audio",
           "alien:R_1k", holes={"1": [hole("J22")], "2": [hole("N22")]},
           section="sound", model="resistor.wrl",
           desc="Series resistor Uno D11 -> DFPlayer RX"),
-    _land("J7", "SPEAKER WIRES", [("R9", "SPK1"), ("T9", "SPK2")], "audio", "sound"),
     _part("LS1", "8ohm 0.5W speaker", "Device:Speaker",
           {"1": "SPK1", "2": "SPK2"}, "audio", on_board=False),
 
     _land("J10", "5V POWER IN", [("A58", "+5V"), ("C58", "GND_LOAD")], "power", "power"),
     _part("PS1", "Barrel jack breakout 5V", "alien:Barrel_Breakout",
-          {"1": "+5V_IN", "2": "GND_LOAD"}, "power", on_board=False),
-    _part("F1", "Inline fuse 3-5A", "Device:Fuse",
-          {"1": "+5V_IN", "2": "+5V"}, "power", on_board=False,
-          desc="README power gate: fuse in the supply +5 V lead"),
-    _part("C1", "1000uF/10V", "Device:C_Polarized", {"1": "+5V", "2": "GND_LOAD"},
-          "power", "alien:C_Bulk", holes={"1": [hole("A51")], "2": [hole("C51")]},
-          section="power", model="capacitor.wrl",
-          desc="Bulk capacitor near the motor driver feed (README power gate)"),
+          {"1": "+5V", "2": "GND_LOAD"}, "power", on_board=False),
 
-    _part("SW1", "BUTTON 1", "Switch:SW_Push", {"1": "BTN1", "2": "GND_LOGIC"},
-          "controls", "alien:SW_6mm_Strip", section="buttons", model="tact6.wrl",
-          holes={"1": [hole("AG12"), hole("AG15")], "2": [hole("AI12"), hole("AI15")]}),
-    _part("SW2", "BUTTON 2", "Switch:SW_Push", {"1": "BTN2", "2": "GND_LOGIC"},
-          "controls", "alien:SW_6mm_Strip", section="buttons", model="tact6.wrl",
-          holes={"1": [hole("AG22"), hole("AG25")], "2": [hole("AI22"), hole("AI25")]}),
-    _part("SW3", "BUTTON 3", "Switch:SW_Push", {"1": "BTN3", "2": "GND_LOGIC"},
-          "controls", "alien:SW_6mm_Strip", section="buttons", model="tact6.wrl",
-          holes={"1": [hole("AG32"), hole("AG35")], "2": [hole("AI32"), hole("AI35")]}),
-    _part("SW4", "BUTTON 4", "Switch:SW_Push", {"1": "BTN4", "2": "GND_LOGIC"},
-          "controls", "alien:SW_6mm_Strip", section="buttons", model="tact6.wrl",
-          holes={"1": [hole("AG42"), hole("AG45")], "2": [hole("AI42"), hole("AI45")]}),
     _land("J11", "START WIRES", [("AC50", "START_SW"), ("AI50", "GND_LOGIC"),
                                  ("AD50", "START_LED")], "controls", "start"),
     _part("SW5", "Ring-lit START", "alien:Button_Illuminated_3W",
@@ -295,6 +284,16 @@ PARTS = [
           {"1": "MOTOR_OUT_A", "2": "MOTOR_OUT_B"}, "motion", on_board=False),
 ]
 
+for _n, (_sig, _gnd) in enumerate(BUTTON_HOLES, start=1):
+    PARTS.append(_land(
+        "J%d" % (_n + 11), "BUTTON %d WIRES" % _n,
+        [(_sig, "BTN%d" % _n), (_gnd, "GND_LOGIC")], "controls", "buttons"))
+    PARTS.append(_part(
+        "SW%d" % _n, "BUTTON %d" % _n, "alien:SW_Push_2W",
+        {"1": "BTN%d" % _n, "2": "GND_LOGIC"}, "controls", on_board=False,
+        section="buttons",
+        desc="Off-board 2-leg momentary push button (INPUT_PULLUP: no resistor)"))
+
 for _n, _col, _net, _pin, _c, _r, _vw, _gw, _rgb in STRIPS:
     PARTS.append(_land(
         "J%d" % (_n + 1), "%s STRIP WIRES" % _col,
@@ -314,10 +313,6 @@ LINKS = [
     ("W1", "A24", "M24", "+5V", "#FF0000", "sound"),
     ("W2", "A59", "AJ59", "+5V", "#FF0000", "lcd"),
     ("W3", "S26", "AI26", "GND_LOGIC", "#000000", "sound"),
-    ("W4", "Y11", "AG11", "BTN1", "#0000FF", "buttons"),
-    ("W5", "Z21", "AG21", "BTN2", "#FFA500", "buttons"),
-    ("W6", "AA31", "AG31", "BTN3", "#808080", "buttons"),
-    ("W7", "AB41", "AG41", "BTN4", "#FFFF00", "buttons"),
 ]
 for _ref, _a, _b, _net, _colr, _sec in LINKS:
     PARTS.append(_part(
@@ -328,8 +323,8 @@ for _ref, _a, _b, _net, _colr, _sec in LINKS:
 # --------------------------------------------------------------------------
 # Track cuts: (hole name, section). The copper strip is removed AT that hole.
 # --------------------------------------------------------------------------
-CUTS = [("%s31" % ROW_LETTERS[r], "sound") for r in range(DF_ROW0, DF_ROW0 + 8)]
-CUTS += [("AG18", "buttons"), ("AG28", "buttons"), ("AG38", "buttons")]
+# This build needs none: nothing with two different nets shares a strip.
+CUTS = []
 
 # Heavy tinned bus wire soldered ALONG a strip on the copper side (motor and
 # LED current is too much for bare strip copper): (hole a, hole b, net)
@@ -356,8 +351,7 @@ DFPLAYER_BODY = (-1.27, -1.27, 19.05, 19.05)   # 20.32 x 20.32, rel. pin 1
 def dfplayer_pads():
     """{pin: (x, y)} relative to pin 1. Rows 17.78 mm apart, 2.54 mm pitch."""
     pads = {str(i + 1): (0.0, i * PITCH) for i in range(8)}
-    pads.update({str(9 + i): ((DF_COL_R - DF_COL_L) * PITCH, (7 - i) * PITCH)
-                 for i in range(8)})
+    pads.update({str(9 + i): (DF_ROW_SPACING, (7 - i) * PITCH) for i in range(8)})
     return pads
 
 
@@ -380,23 +374,34 @@ def _mod(ref, model, at, size, label, anchors, rot=0):
                 anchors=anchors)
 
 
+def _dfplayer_anchors():
+    """Anchors of the wired pins, module-local with the body centred."""
+    cx = (DFPLAYER_BODY[0] + DFPLAYER_BODY[2]) / 2
+    cy = (DFPLAYER_BODY[1] + DFPLAYER_BODY[3]) / 2
+    pads = dfplayer_pads()
+    return {pin: (round(pads[pin][0] - cx, 3), round(pads[pin][1] - cy, 3),
+                  3.0, -1, 0, "pad")
+            for pin, net in _DFP.items() if net}
+
+
 # The Uno is turned 90 deg clockwise (rot 270): USB points up, digital header
 # faces the protoboard.
 MODULES = [
     _mod("A1", "uno_r3.wrl", (-72.8, 44.0), (68.64, 53.34), "ARDUINO UNO R3",
          {pin: (uno_pads()[pin][0], uno_pads()[pin][1], UNO_HEADER_Z, 0, 0, "header")
           for _, pin, _, _, _, _ in UNO_WIRES}, rot=270),
-    _mod("DS1", "lcd.wrl", (45.0, 134.0), (80.0, 36.0), "GROVE LCD",
+    _mod("DS1", "lcd.wrl", (-26.0, 134.0), (80.0, 36.0), "GROVE LCD",
          {str(i + 1): (-32.0 + 3.0 * i, -15.0, 8.0, 0, -1, "header") for i in range(4)}),
-    _mod("LS1", "speaker.wrl", (-30.0, 126.0), (28.0, 28.0), "SPEAKER",
-         {"1": (-4.0, -12.0, 3.0, 0, -1, "pad"), "2": (4.0, -12.0, 3.0, 0, -1, "pad")}),
+    _mod("U1", "dfplayer.wrl", (82.5, -30.0), (20.32, 20.32), "DFPLAYER",
+         _dfplayer_anchors()),
+    _mod("LS1", "speaker.wrl", (82.0, -72.0), (28.0, 28.0), "SPEAKER",
+         {"1": (-4.0, -12.0, 3.0, 0, -1, "pad"), "2": (4.0, -12.0, 3.0, 0, -1, "pad")},
+         rot=90),
     _mod("SW5", "start_button.wrl", (140.0, 132.0), (24.0, 24.0), "START",
          {"1": (-6.0, -10.0, 5.0, 0, -1, "terminal"), "2": (0.0, -10.0, 5.0, 0, -1, "terminal"),
           "3": (6.0, -10.0, 5.0, 0, -1, "terminal")}),
     _mod("PS1", "barrel.wrl", (195.0, 6.0), (30.0, 16.0), "5V BARREL",
          {"1": (-12.0, -4.0, 6.0, -1, 0, "terminal"), "2": (-12.0, 4.0, 6.0, -1, 0, "terminal")}),
-    _mod("F1", "fuse.wrl", (168.0, -12.0), (24.0, 9.0), "FUSE 3-5A",
-         {"1": (12.0, 0.0, 4.0, 1, 0, "terminal"), "2": (-12.0, 0.0, 4.0, -1, 0, "terminal")}),
     _mod("U2", "mdd3a.wrl", (206.0, 46.0), (50.0, 28.0), "MDD3A",
          {"1": (-21.0, -9.0, 6.0, -1, 0, "terminal"), "2": (-21.0, -4.5, 6.0, -1, 0, "terminal"),
           "3": (-21.0, 0.0, 6.0, -1, 0, "terminal"), "4": (-21.0, 4.5, 6.0, -1, 0, "terminal"),
@@ -408,6 +413,12 @@ MODULES = [
          {"1": (-18.0, -3.0, 5.0, -1, 0, "pad"), "2": (-18.0, 0.0, 5.0, -1, 0, "pad"),
           "3": (-18.0, 3.0, 5.0, -1, 0, "pad")}),
 ]
+BUTTON_X = [32.0, 57.0, 82.0, 107.0]
+for _n, _x in enumerate(BUTTON_X, start=1):
+    MODULES.append(_mod(
+        "SW%d" % _n, "push_button.wrl", (_x, 128.0), (14.0, 22.0), "BUTTON %d" % _n,
+        {"1": (-3.5, -10.0, 3.0, 0, -1, "pad"), "2": (3.5, -10.0, 3.0, 0, -1, "pad")}))
+
 for _n, _col, _net, _pin, _c, _r, _vw, _gw, _rgb in STRIPS:
     MODULES.append(_mod(
         "STR%d" % _n, "strip_%s.wrl" % _col.lower(),
@@ -431,9 +442,11 @@ def _w(mod, jref, section, colours, mpins=None):
 
 for _n, _col, _net, _pin, _c, _r, _vw, _gw, _rgb in STRIPS:
     _w("STR%d" % _n, "J%d" % (_n + 1), "strips", [_vw, "#FFFF00", _gw])
-_w("LS1", "J7", "sound", ["#808080", "#808080"])
-WIRES.append(("F1", "2", "J10", "1", "#FF0000", "power"))
-WIRES.append(("PS1", "2", "J10", "2", "#C4A484", "power"))
+_w("U1", "J7", "sound", ["#FF0000", "#800080", "#0000FF", "#000000"],
+   mpins=["1", "2", "3", "7"])
+_w("PS1", "J10", "power", ["#FF0000", "#C4A484"])
+for _n, _colr in enumerate(["#0000FF", "#FFA500", "#808080", "#FFFF00"], start=1):
+    _w("SW%d" % _n, "J%d" % (_n + 11), "buttons", [_colr, "#000000"])
 _w("DS1", "J6", "lcd", ["#FFFF00", "#FFFFFF", "#FFA500", "#000000"])
 _w("SW5", "J11", "start", ["#0000FF", "#000000", "#00FF00"])
 _w("M1", "J8", "servo", ["#FFFF00", "#FFA500", "#000000"])
@@ -441,7 +454,8 @@ _w("U2", "J9", "motor", ["#000000", "#808080", "#00008B", "#FFA500", "#000000"])
 
 # Module -> module wires that never touch the board
 # (ref a, pin a, ref b, pin b, colour, section)
-DIRECT_WIRES = [("PS1", "1", "F1", "1", "#FF0000", "power"),
+DIRECT_WIRES = [("U1", "6", "LS1", "1", "#808080", "sound"),
+                ("U1", "8", "LS1", "2", "#808080", "sound"),
                 ("U2", "6", "M2", "1", "#FF0000", "motor"),
                 ("U2", "7", "M2", "2", "#000000", "motor")]
 
@@ -452,9 +466,9 @@ COLOUR_NAMES = {"#FF0000": "red", "#000000": "black", "#FFFF00": "yellow",
 
 # Build order / per-circuit views: (key, title, one-line description)
 SECTIONS = [
-    ("power", "Power", "Fuse, 5 V input, capacitor, bus wires, Uno 5V and GND wires"),
-    ("sound", "Sound", "DFPlayer socket, track cuts, 1k resistor, links, speaker"),
-    ("buttons", "Play buttons", "Four buttons, strip cuts, links, Uno D6 D7 D8 A0"),
+    ("power", "Power", "5 V input, bus wires, Uno 5V and GND wires"),
+    ("sound", "Sound", "1k resistor, two links, DFPlayer wires, speaker on the DFPlayer"),
+    ("buttons", "Play buttons", "Two wires to each off-board button, Uno D6 D7 D8 A0"),
     ("start", "Start button", "Ring-lit Start button, Uno A1 and A3"),
     ("lcd", "LCD", "Grove LCD, +5 V lower strip link, Uno A4 A5"),
     ("strips", "LED strips", "Four 6-pixel strips, Uno D2 D12 D4 D3"),
@@ -598,7 +612,7 @@ def nets(on_board_only=False):
     return {k: sorted(v) for k, v in sorted(out.items())}
 
 
-OFF_BOARD_ONLY_NETS = ["MOTOR_OUT_A", "MOTOR_OUT_B"]  # never appear on the PCB
+OFF_BOARD_ONLY_NETS = ["MOTOR_OUT_A", "MOTOR_OUT_B", "SPK1", "SPK2"]  # never on the PCB
 
 
 def _selfcheck():
@@ -635,10 +649,12 @@ def _selfcheck():
         for r in range(ra + 1, rb):
             assert (ca, r) not in used, "%s runs over %s" % (ref, hole_name((ca, r)))
             assert spans.setdefault((ca, r), ref) == ref, "links overlap: " + ref
-    for pin, (x, y) in dfplayer_pads().items():
-        h = _DFH[pin][0]
-        assert abs(x - (h[0] - DF_COL_L) * PITCH) < 0.01
-        assert abs(y - (h[1] - DF_ROW0) * PITCH) < 0.01
+    # wiring only: landing groups, links and the one series resistor
+    soldered = {p["ref"] for p in PARTS
+                if p["on_board"] and not p["ref"].startswith(("J", "W"))}
+    assert soldered == {"R1"}, "only R1 may be soldered on the board: %s" % soldered
+    for net in OFF_BOARD_ONLY_NETS:
+        assert all(not parts[r]["on_board"] for r, _ in nets()[net]), net
     # every module/board pin is wired exactly once and nets agree
     seen = set()
     for mref, mpin, jref, jpin, _, _ in WIRES:

@@ -145,11 +145,7 @@ def models():
         if p["model"] and p["model"] not in seen:
             seen.add(p["model"])
             mesh = onboard[p["ref"]][0]
-            if p["model"] == "dfplayer.wrl":
-                b = d.DFPLAYER_BODY
-                limit = (b[0], b[1], -3.0, b[2], b[3], 16.0)
-            else:
-                limit = (-8, -8, -3.0, 16, 16, 16.0)
+            limit = (-8, -8, -3.0, 16, 16, 16.0)
             ok &= write(mesh, p["model"], limit)
     return ok, built, onboard
 
@@ -157,6 +153,8 @@ def models():
 # ---------------------------------------------------------------- wiring data
 def short_name(mod):
     words = mod["label"].replace("(", " ").split()
+    if mod["model"] == "push_button.wrl":
+        return "BTN" + words[-1]
     if mod["model"].startswith("strip_"):
         return words[0]
     plain = [w for w in words if not any(c.isdigit() for c in w)]
@@ -440,6 +438,8 @@ def overlay(built, onboard):
             grid.add_rect(r, 400.0, 0.7)
         for r in part_rects.values():
             grid.add_rect(r, 90.0, 0.7)
+        for r in links:          # crossing is fine, running along a link hides it
+            grid.add_rect(r, 12.0, 0.7)
         for h in holes:
             grid.add_rect((h[0], h[1], h[0], h[1]), 90.0, 0.2)
         for lab in labels:

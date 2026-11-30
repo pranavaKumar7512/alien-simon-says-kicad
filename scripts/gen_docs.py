@@ -244,36 +244,16 @@ def module_pin_label(mref, mpin):
     return "%s pin %s (%s)" % (mref, mpin, d.pin_name(mref, mpin))
 
 
-def guide_intro():
-    n_wires = len(d.WIRES)
+def soldered_parts():
+    """Parts (not landing holes or links) that are soldered on the board."""
+    return [p["ref"] for p in d.PARTS if p["on_board"] and not JW_RE.match(p["ref"])]
+
+
+def cut_intro():
+    if not d.CUTS:
+        return ["## Cuts", "",
+                "This build needs **no track cuts**. Do not cut any strip.", ""]
     return [
-        "# Build guide - Alien Simon Says on the 160 x 100 mm stripboard",
-        "",
-        "Rev %s, %s. Generated from `scripts/design.py` by `scripts/gen_docs.py`. "
-        "Do not edit by hand: change the design and regenerate." % (d.REVISION, d.DATE),
-        "",
-        "**Nothing is powered while you wire.** Read the Power section at the end before "
-        "you connect any supply. This guide is **not** power-up approval.",
-        "",
-        "Totals: %d module wires, %d direct module-to-module wires, %d links, %d cuts, "
-        "%d bus wires, %d on-board part pads." % (
-            n_wires, len(d.DIRECT_WIRES), len(d.LINKS), len(d.CUTS), len(d.BUS_WIRES),
-            sum(len(hs) for p in d.PARTS if p["on_board"] and not JW_RE.match(p["ref"])
-                for hs in p["holes"].values())),
-        "",
-        "## How to read the holes",
-        "",
-        "- Put the board on the bench with the component side up. The 160 mm side runs "
-        "left to right.",
-        "- Column 1 is at the **left** edge. Row **A** is at the **top**.",
-        "- A hole name is the row letters, then the column number. `AI12` is row AI, "
-        "column 12. `A1` is the top-left hole.",
-        "- Each row is one copper strip that runs left to right on the underside. All the "
-        "holes in one row are joined, unless a cut breaks the strip.",
-        "- Count from the top-left hole. The grid is 60 columns and rows A to AJ.",
-        "- The board may have a few spare holes past column 60 and past row AJ. Never "
-        "count them. Columns are always counted from the edge that holds column 1.",
-        "",
         "## Cuts (copper side, one hole each)",
         "",
         "Each cut breaks one copper strip at one hole. Cut on the **copper side**.",
@@ -289,6 +269,46 @@ def guide_intro():
         "5. Check with the meter. The two sides of each cut must not beep. The cut checks are "
         "listed in each step.",
         "",
+    ]
+
+
+def guide_intro():
+    n_wires = len(d.WIRES)
+    lands = sorted((p["ref"] for p in d.PARTS if p["ref"].startswith("J")),
+                   key=lambda r: int(r[1:]))
+    return [
+        "# Build guide - Alien Simon Says on the 160 x 100 mm stripboard",
+        "",
+        "Rev %s, %s. Generated from `scripts/design.py` by `scripts/gen_docs.py`. "
+        "Do not edit by hand: change the design and regenerate." % (d.REVISION, d.DATE),
+        "",
+        "**Nothing is powered while you wire.** Read the Power section at the end before "
+        "you connect any supply. This guide is **not** power-up approval.",
+        "",
+        "**Wiring only.** The board carries wires, wire links and %s. Every module and "
+        "switch stays off the board and is joined to it by wires. There is no fuse and no "
+        "bulk capacitor (see Power)." % ", ".join(soldered_parts()),
+        "",
+        "Totals: %d module wires, %d direct module-to-module wires, %d links, %d cuts, "
+        "%d bus wires, %d on-board part pads." % (
+            n_wires, len(d.DIRECT_WIRES), len(d.LINKS), len(d.CUTS), len(d.BUS_WIRES),
+            sum(len(hs) for p in d.PARTS if p["on_board"] and not JW_RE.match(p["ref"])
+                for hs in p["holes"].values())),
+        "",
+        "## How to read the holes",
+        "",
+        "- Put the board on the bench with the component side up. The 160 mm side runs "
+        "left to right.",
+        "- Column 1 is at the **left** edge. Row **A** is at the **top**.",
+        "- A hole name is the row letters, then the column number. `AI12` is row AI, "
+        "column 12. `A1` is the top-left hole.",
+        "- Each row is one copper strip that runs left to right on the underside. All the "
+        "holes in one row are joined%s." % (", unless a cut breaks the strip" if d.CUTS else ""),
+        "- Count from the top-left hole. The grid is 60 columns and rows A to AJ.",
+        "- The board may have a few spare holes past column 60 and past row AJ. Never "
+        "count them. Columns are always counted from the edge that holds column 1.",
+        "",
+    ] + cut_intro() + [
         "## Tools and parts",
         "",
     ] + md_table(
@@ -299,18 +319,18 @@ def guide_intro():
          for p in d.PARTS if not JW_RE.match(p["ref"])]
     ) + [
         "",
-        "Wire landing groups J1 to J11 and links W1 to W7 are holes and wires, not parts.",
+        "Wire landing groups %s to %s and wire links %s are holes and wires, not parts." % (
+            lands[0], lands[-1], ", ".join(x[0] for x in d.LINKS)),
         "",
         "Tools and extras:",
         "",
         "- Soldering iron, solder, multimeter with a continuity beep.",
-        "- Stripboard cutter.",
+    ] + (["- Stripboard cutter."] if d.CUTS else []) + [
         "- Insulated hook-up wire in the colours in the wire tables.",
         "- Bus wire, about 20 AWG tinned, for the +5V and GND_LOAD strips (fit last, see the last section).",
         "- Wire for heavy runs: about 20 AWG (18 AWG does not fit the 1.0 mm holes). Thinner "
         "hook-up wire is fine for signals.",
-        "- 6 x 6 mm tact switches: gently spread the legs to fit 3 holes by 2 rows (7.62 x 5.08 mm).",
-        "- 2 x 1x8 female headers for the DFPlayer (U1).",
+        "- 4 x 2-leg momentary push buttons (play buttons), off the board.",
         "- Wire strippers and side cutters.",
         "",
     ]
@@ -321,7 +341,7 @@ HEAVY = "about 20 AWG"
 
 def gauge(mref, mpin):
     """Wire size for a module pin. Heavy runs: supply, driver power, motor leads."""
-    if mref in ("PS1", "F1", "M2") or (mref == "U2" and mpin in ("4", "5", "6", "7")):
+    if mref in ("PS1", "M2") or (mref == "U2" and mpin in ("4", "5", "6", "7")):
         return HEAVY
     return "hook-up wire"
 
@@ -329,19 +349,16 @@ def gauge(mref, mpin):
 def extra_checks(key):
     out = []
     if key == "buttons":
-        out.append("Switch legs and press test:")
-        for p in PARTS.values():
-            if p["section"] != "buttons" or not p["on_board"] or JW_RE.match(p["ref"]) \
-                    or not p["ref"].startswith("SW"):
-                continue
-            a1, a2 = [hn(h) for h in p["holes"]["1"]], [hn(h) for h in p["holes"]["2"]]
-            out.append("- %s: legs %s and %s (same row) must beep together. That is the "
-                       "permanent pair. The legs are 7.62 x 5.08 mm apart, so spread them "
-                       "gently to fit." % (p["ref"], a1[0], a1[1]))
-            out.append("- %s: press it. %s must beep with %s while held. Released, it must "
-                       "NOT beep." % (p["ref"], a1[0], a2[0]))
-        out.append("- AI12 (logic ground) must NOT beep with AJ12 (+5V neighbour strip). "
-                   "Meter again after the LCD step.")
+        out.append("Press test, one button at a time (meter on the two holes of that button):")
+        for n, (sig, gnd) in enumerate(d.BUTTON_HOLES, start=1):
+            out.append("- SW%d: press it. %s must beep with %s while held. Released, it must "
+                       "NOT beep." % (n, sig, gnd))
+        out.append("")
+        gnds = [g for _, g in d.BUTTON_HOLES]
+        first = d.hole(gnds[0])[0]
+        out.append("- Rows AI (logic ground) and AJ (+5V once step 5 is wired) are neighbour "
+                   "strips. Check the joints at %s for solder bridges: AI%d must NOT beep with "
+                   "AJ%d. Meter again after the LCD step." % (", ".join(gnds), first, first))
         out.append("")
     if key == "lcd":
         out.append("- AJ8 (+5V) must NOT beep with AI9 (logic ground). AI and AJ are "
@@ -388,16 +405,6 @@ def guide_step(key, s, st, hnet):
                     rows.append([p["ref"], p["value"], d.pin_name(p["ref"], pin), hn(h),
                                  p["pins"][pin] or "(not connected)"])
         L += md_table(["Ref", "Part", "Pin", "Hole", "Net"], rows) + [""]
-        for p in on_board:
-            if p["ref"] == "U1":
-                L.append("- DFPlayer: solder the two 1x8 female headers in the holes above. "
-                         "Do NOT plug the DFPlayer in until the checks below are done. "
-                         "Pins with no net stay unconnected.")
-            if p["ref"] == "C1":
-                L.append("- C1 layout position: + leg to %s, - leg to %s. Preferred fitting is "
-                         "across the MDD3A VB+ and VB- terminals (see Power). Fit exactly one "
-                         "of the two, or both if you have two capacitors." % (
-                             hn(p["holes"]["1"][0]), hn(p["holes"]["2"][0])))
         L.append("")
 
     off = sorted(r for r in refs if key in refs[r] and r != UNO)
@@ -413,9 +420,16 @@ def guide_step(key, s, st, hnet):
     if off:
         L += ["### Off-board parts (wire them, do not solder them to the board)", ""]
         for r in off:
-            m = MODULES[r]
-            L.append("- %s %s (%s)" % (r, m["label"].title(), PARTS[r]["value"]))
+            L.append("- %s: %s" % (r, PARTS[r]["value"]))
         L.append("")
+    if key == "buttons":
+        L += ["- Each button has two legs: one wire to its signal hole, one to its ground hole. "
+              "The legs are interchangeable. No resistor: the firmware uses `INPUT_PULLUP`.",
+              "- Left to right: Button 1 to Button 4.", ""]
+    if key == "sound":
+        L += ["- The DFPlayer lies beside the board. First solder only the **board end** of its "
+              "four wires and leave the DFPlayer ends free. The DFPlayer ends and the speaker "
+              "come after the meter checks below.", ""]
 
     cuts = [(h, sec) for h, sec in d.CUTS if sec == key]
     if cuts:
@@ -433,9 +447,9 @@ def guide_step(key, s, st, hnet):
 
     wires = [w for w in d.wire_list() if w["section"] == key]
     direct = [x for x in d.DIRECT_WIRES if x[5] == key]
-    # The speaker is wired only after the step 2 checks (DFPlayer unplugged).
-    late = [w for w in wires if w["module"] == "LS1"] if key == "sound" else []
-    wires = [w for w in wires if w not in late]
+    # The speaker is wired to the DFPlayer only after the step 2 checks.
+    late = direct if key == "sound" else []
+    direct = [x for x in direct if x not in late]
     if wires or direct:
         L += ["### Wires", ""]
         L += md_table(["From", "To hole", "Net", "Colour", "Wire"],
@@ -453,28 +467,34 @@ def guide_step(key, s, st, hnet):
     nxt = "step %d" % (s + 1) if s < len(d.SECTIONS) else "the Power section"
     L += ["### Check with the multimeter before %s" % nxt, ""]
     if key == "sound":
-        L += ["Do these checks with the DFPlayer UNPLUGGED and the speaker NOT wired. "
-              "The speaker reads about 8 ohm, and DFPlayer pins 7 and 10 are common inside "
-              "the module, so a good board would beep.", ""]
+        L += ["Do these checks with the DFPlayer ends of its wires still **free** and the "
+              "speaker not connected. A connected module can make a good board beep.", ""]
     if key == "power":
-        L += ["Before you fit C1, check +5V and GND_LOAD: they must NOT beep.", ""]
+        L += ["With the supply unplugged, +5V and GND_LOAD must NOT beep. There is no fuse, "
+              "so a short here puts the supply's full current into the wiring.", ""]
     L.append("Must beep together (same net, one piece of copper):")
     L += ["- " + t for t in together] + [""]
     if not_beep:
-        L.append("Must NOT beep. A chirp that fades is a capacitor charging (a bulk capacitor "
-                 "is across +5V and GND_LOAD, see Power). A steady beep is a short:")
+        L.append("Must NOT beep. A short chirp that fades can be a capacitor inside a "
+                 "connected module charging. A steady beep is a short:")
         L += ["- " + t for t in not_beep] + [""]
     if cut_lines:
         L.append("Cut checks:")
         L += ["- " + t for t in cut_lines] + [""]
     L += extra_checks(key)
     if late:
-        L += ["### After the checks: speaker and DFPlayer", ""]
-        L += md_table(["From", "To hole", "Net", "Colour", "Wire"],
-                      [[module_pin_label(w["module"], w["pin"]), w["hole_name"], w["net"],
-                        colour_text(w["colour"]), gauge(w["module"], w["pin"])]
-                       for w in late]) + [""]
-        L += ["- Now plug the DFPlayer into its two headers.", ""]
+        pins = [w["pin"] for w in d.wire_list() if w["module"] == "U1"]
+        L += ["### After the checks: DFPlayer and speaker", "",
+              "- Solder the free wire ends to the DFPlayer: %s. Its other pins stay "
+              "unconnected, apart from the speaker below." % ", ".join(
+                  "%s (pin %s)" % (d.pin_name("U1", p), p) for p in sorted(pins, key=int)),
+              "- Solder the speaker wires straight to the DFPlayer's speaker pins. They never "
+              "touch the board.", ""]
+        L += md_table(["From", "To", "Net", "Colour", "Wire"],
+                      [["%s pin %s (%s)" % (a, pa, d.pin_name(a, pa)),
+                        "%s pin %s (%s)" % (b, pb, d.pin_name(b, pb)),
+                        PARTS[a]["pins"][pa], colour_text(colr), gauge(a, pa)]
+                       for a, pa, b, pb, colr, _ in late]) + [""]
     L += ["### Look at", "",
           "- KiCad step files: `build-steps/%02d-%s/`" % (s, key),
           "- Picture: `out/renders/%02d-%s-top.png`" % (s, key), ""]
@@ -495,19 +515,19 @@ def guide_power():
         "same breakout and supersedes its older wording, and matches the breadboard build. "
         "VB+ must never come from Uno USB or Vin.",
         "- Never use a 9 V battery for the motor (FIT0458 is rated 3 to 7.5 V, 2.8 A stall).",
-        "- Confirm the 5 V supply is regulated, fused and rated for: Uno, LCD, DFPlayer, "
+        "- Confirm the 5 V supply is regulated and rated for: Uno, LCD, DFPlayer, "
         "servo, motor and all four strips. Measure it under the load before you trust it.",
-        "- Fuse F1 (3 to 5 A) must be in the supply's +5 V lead, next to the barrel breakout.",
-        "- Capacitor C1 (1000 uF, 10 V, + leg to +5V). Preferred: solder it across the MDD3A "
-        "VB+ and VB- screw terminals, + leg to VB+, with short leads (README asks for this "
-        "position). The holes A51/C51 are the layout position shown in KiCad. Fit exactly one "
-        "of the two, or both if you have two capacitors.",
+        "- **No fuse and no bulk capacitor.** Both were removed from this build at the "
+        "owner's decision. The owner reports that their physical build ran well; that was "
+        "not verified here. Without a fuse, a short circuit lets the supply push its full "
+        "current through the wiring: meter +5V against both grounds before every first "
+        "connection and keep the supply where you can unplug it at once.",
         "- OPEN DECISION before step 8: omit the MDD3A signal-ground wire (U2 GND to AI56)? "
         "The design wires it. The README wiring does not. Decide this first.",
         "- WARNING: GND_LOAD and GND_LOGIC also join inside the MDD3A, where signal GND is "
         "VB-. If the VB- wire (C56) comes loose, motor current returns through the thin logic "
         "ground and the Uno. Secure C56 and meter it to GND_LOAD before any motor test.",
-        "- Wire gauge: about 20 AWG for PS1-F1, F1-A58, PS1-C58, A56 and C56 to the MDD3A, the "
+        "- Wire gauge: about 20 AWG for PS1-A58, PS1-C58, A56 and C56 to the MDD3A, the "
         "motor leads and the bus wires. Thinner hook-up wire is fine for signals.",
         "- Strips and motor together: do not run full-white strips with the motor until the "
         "current is measured.",

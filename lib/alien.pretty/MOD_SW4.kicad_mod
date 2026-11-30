@@ -1,25 +1,25 @@
-(footprint "C_Bulk"
+(footprint "MOD_SW4"
 	(version 20260206)
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "Bulk capacitor near the motor driver feed (README power gate)")
+	(descr "BUTTON 4")
 	(property "Reference" "REF**"
 		(at 0 0 0)
 		(layer "F.SilkS")
 		(hide yes)
-		(uuid "e120b3a9-ddb0-4f64-bf91-ef8a7fcecbc8")
+		(uuid "c3f65fef-196e-4686-9df3-7ace28a391c8")
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
 	)
-	(property "Value" "C_Bulk"
+	(property "Value" "MOD_SW4"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "f3f47398-37eb-4e19-b1ea-3d8a6b3edb9f")
+		(uuid "021884fb-5e7b-4493-a1e9-733d5d6b627b")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -30,7 +30,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "a27d2c04-d1e2-4c2e-bee4-865e13239e3e")
+		(uuid "17522487-23bb-4a44-800f-ec163507051f")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -41,33 +41,17 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "2e4ce2d5-9592-445f-89cb-3d5e94e992d8")
+		(uuid "bbfd1ecb-6eaa-4930-8baa-804df6d66426")
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
 	)
-	(attr through_hole)
+	(attr board_only exclude_from_pos_files exclude_from_bom)
 	(duplicate_pad_numbers_are_jumpers no)
-	(pad "1" thru_hole circle
-		(at 0 0)
-		(size 1.8 1.8)
-		(drill 1)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-		(uuid "9896c147-27dd-445e-9519-251280359bee")
-	)
-	(pad "2" thru_hole circle
-		(at 0 5.08)
-		(size 1.8 1.8)
-		(drill 1)
-		(layers "*.Cu" "*.Mask")
-		(remove_unused_layers no)
-		(uuid "44a17a32-14dd-4310-af7f-e02fe8889b5c")
-	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/3d/capacitor.wrl"
+	(model "${KIPRJMOD}/3d/push_button.wrl"
 		(offset
 			(xyz 0 0 0)
 		)

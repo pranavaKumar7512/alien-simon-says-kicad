@@ -226,15 +226,8 @@ def expected_nets(dev, fw, uno_syms, u):
                  [("p", uno, n) for n in vf.arduino_numbers(uno_syms, "A5")[1:]]))
     five.append(P("lcd", "VCC"))
     gnd.append(P("lcd", "GND"))
-    feed = P("barrel", "5V")
-    fuse = dev.only("fuse")
-    f_in, f_out = either(fuse, feed)
-    nets.append(("supply 5V to fuse", [feed, f_in]))
-    five.append(f_out)
+    five.append(P("barrel", "5V"))
     gnd.append(P("barrel", "GND"))
-    for c in dev.refs.get("capacitor", []):
-        five.append(("p", c, "1"))  # + lead
-        gnd.append(("p", c, "2"))
     nets.append(("+5V", five))
     nets.append(("ground", gnd))
     return nets
@@ -289,9 +282,8 @@ def check_electrical(docs, dev, fw, uno_syms):
     check(not shorts, "no unintended connection between any two of %d device pins" % len(dev.pins),
           "%d pairs, e.g. %s" % (len(shorts), ", ".join(shorts[:6])))
     ground = {u.find(t) for t in dict(nets)["ground"]}
-    for label, terms in (("+5V", dict(nets)["+5V"]), ("unfused supply 5V", dict(nets)["supply 5V to fuse"])):
-        touch = [dev.label(t) for t in terms if u.find(t) in ground]
-        check(not touch, "%s never touches a ground" % label, ", ".join(touch[:6]))
+    touch = [dev.label(t) for t in dict(nets)["+5V"] if u.find(t) in ground]
+    check(not touch, "+5V never touches a ground", ", ".join(touch[:6]))
     uno = dev.only("uno")
     signals = {}
     for a in fw["buttons"] + [fw[k] for k in ("SERVO_PIN", "START_LED_PIN", "MOTOR_M1A_PIN",
@@ -303,17 +295,20 @@ def check_electrical(docs, dev, fw, uno_syms):
     r = dev.only("resistor")
     check(u.find(("p", r, "1")) != u.find(("p", r, "2")), "resistor leads are not bridged")
     check(vf.ohms(dev.nl.comps[r]["value"]) == 1000, "series resistor is 1 kOhm")
-    f = dev.only("fuse")
-    check(u.find(("p", f, "1")) != u.find(("p", f, "2")), "fuse is not bypassed")
+    extra = [x for k in ("fuse", "capacitor") for x in dev.refs.get(k, [])]
+    check(not extra, "the build has no fuse and no capacitor", ", ".join(extra))
 
     print("\n== two grounds on the board (module internals removed) ==")
     bare = board_model(docs, [])
     load_refs = [("barrel", "GND"), ("servo", "GND"), ("driver", "VB-")]
     load = [dev.pin(dev.only(k), n) for k, n in load_refs]
     load += [dev.pin(r, "GND") for r in dev.refs.get("strip", [])]
-    load += [("p", c, "2") for c in dev.refs.get("capacitor", [])]
     logic = [dev.pin(dev.only(k), n) for k, n in (("lcd", "GND"), ("start", "COM"), ("driver", "GND"))]
     logic.append(("p", dev.only("dfplayer"), vf.DFPLAYER_GND))
+    # each button's return pin is whichever of its two legs is not the signal
+    signal_pins = {t for label, terms in nets if label.startswith("BUTTON ") for t in terms}
+    logic += [("p", r, p) for r in dev.refs.get("switch", []) for p in ("1", "2")
+              if ("p", r, p) not in signal_pins]
     uno_gnd = [("p", uno, n) for n, nm in uno_syms.items() if nm == "GND"]
     roots = []
     for name, terms in (("load", load), ("logic", logic)):
@@ -355,6 +350,9 @@ def rect_dist(p, box):
 def check_physical(docs, dev):
     """Bodies (sizes from the task brief) versus holes that need soldering."""
     print("\n== bodies and links ==")
+    other = sorted({p["ref"] for p in docs["parts"] if dev.kind.get(p["ref"]) != "resistor"})
+    vf.check(not other, "wiring only: nothing but the series resistor is soldered on the board",
+             ", ".join(other))
     parts = {}
     for p in docs["parts"]:
         parts.setdefault(p["ref"], []).append(hole(p["hole"]))
@@ -362,25 +360,13 @@ def check_physical(docs, dev):
     for ref, holes in parts.items():
         xs, ys = zip(*[hole_xy(h) for h in holes])
         cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
-        kind = dev.kind.get(ref)
-        if kind == "capacitor":
-            bodies[ref] = ("circle", (cx, cy), 4.0)
-            continue
-        if kind == "dfplayer":
-            w = h = 20.32
-        elif kind == "switch":
-            w = h = 6.0
-        elif kind == "resistor":
-            vertical = (max(ys) - min(ys)) >= (max(xs) - min(xs))
-            w, h = (2.5, 6.3) if vertical else (6.3, 2.5)
-        else:
-            vf.check(False, "body size known for %s" % ref)
-            continue
+        if dev.kind.get(ref) != "resistor":
+            continue                      # already reported above
+        vertical = (max(ys) - min(ys)) >= (max(xs) - min(xs))
+        w, h = (2.5, 6.3) if vertical else (6.3, 2.5)
         bodies[ref] = ("rect", (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), 0)
 
     def dist(body, pt):
-        if body[0] == "circle":
-            return max(0.0, math.dist(pt, body[1]) - body[2])
         return rect_dist(pt, body[1])
 
     used = [(hole(w["to_hole"]), "wire from %s.%s" % (w["from_ref"], w["from_pin"]), None)
@@ -395,12 +381,7 @@ def check_physical(docs, dev):
              "; ".join(covered))
     clash = []
     for (a, x), (b, y) in combinations(sorted(bodies.items()), 2):
-        if x[0] == "circle" or y[0] == "circle":
-            c, o = (x, y) if x[0] == "circle" else (y, x)
-            gap = (math.dist(c[1], o[1]) - c[2] - o[2]) if o[0] == "circle" else rect_dist(c[1], o[1]) - c[2]
-            if gap < 0:
-                clash.append("%s/%s" % (a, b))
-        elif x[1][0] < y[1][2] and y[1][0] < x[1][2] and x[1][1] < y[1][3] and y[1][1] < x[1][3]:
+        if x[1][0] < y[1][2] and y[1][0] < x[1][2] and x[1][1] < y[1][3] and y[1][1] < x[1][3]:
             clash.append("%s/%s" % (a, b))
     vf.check(not clash, "no two part bodies overlap", ", ".join(clash))
     over, cells = [], {}
@@ -689,8 +670,25 @@ def doc_faults(docs):
     yield variant("two data wires swapped", swap)
     yield variant("link between +5V row A and ground row C", lambda d: d["links"].append(
         dict(step="1", section="x", ref="WX", hole_a="A40", hole_b="C40", net="+5V", colour="")))
-    yield variant("part lead moved into a cut",
-                  lambda d: d["parts"][0].update(hole=d["cuts"][0]["hole"]))
+    def cut_at(h):
+        return lambda d: d["cuts"].append(dict(step="1", section="x", hole=h))
+
+    if docs["cuts"]:
+        yield variant("part lead moved into a cut",
+                      lambda d: d["parts"][0].update(hole=d["cuts"][0]["hole"]))
+    yield variant("cut under a part lead", cut_at(docs["parts"][0]["hole"]))
+    # an unwanted cut between two wires of one row splits a live strip
+    rows = {}
+    for w in docs["wires"]:
+        c, r = hole(w["to_hole"])
+        rows.setdefault(r, set()).add(c)
+    used = {hole(w["to_hole"]) for w in docs["wires"]} | {hole(p["hole"]) for p in docs["parts"]}
+    used |= {hole(ln[k]) for ln in docs["links"] for k in ("hole_a", "hole_b")}
+    r, cols = next((r, sorted(c)) for r, c in sorted(rows.items()) if max(c) - min(c) > 1)
+    free = next(c for c in range(cols[0] + 1, cols[-1]) if (c, r) not in used)
+    yield variant("unwanted cut in a live strip", cut_at(hname((free, r))))
+    yield variant("fuse added back", lambda d: d["parts"].append(
+        dict(step="1", section="x", ref="F9", value="fuse", pin="1", hole="A40", net="+5V")))
     yield variant("two things in one hole",
                   lambda d: d["parts"][0].update(hole=d["wires"][0]["to_hole"]))
 
@@ -728,20 +726,31 @@ def selftest(docs, dev, fw, uno_syms, pcb):
         print("note    %s has no electrical effect" % name)
     print("table faults : %d of %d caught" % (caught, total))
     ok = caught == total
-    bad = copy.deepcopy(docs)  # a wire hole underneath the DFPlayer body
-    df = [hole(p["hole"]) for p in docs["parts"] if p["ref"] == dev.only("dfplayer")]
-    bad["wires"][0]["to_hole"] = hname((min(c for c, _ in df) + 2, min(r for _, r in df) + 3))
+    bad = copy.deepcopy(docs)  # a wire hole underneath the resistor body
+    res = [hole(p["hole"]) for p in docs["parts"] if p["ref"] == dev.only("resistor")]
+    mid = ((res[0][0] + res[1][0]) // 2, (res[0][1] + res[1][1]) // 2)
+    bad["wires"][0]["to_hole"] = hname(mid)
     hit = run_quiet(check_physical, bad, dev)[0] > 0
     print("%-7s physical fault: wire hole under a part body" % ("caught" if hit else "MISSED"))
+    ok = ok and hit
+    bad = copy.deepcopy(docs)  # a module soldered on the board after all
+    bad["parts"].append(dict(bad["parts"][0], ref=dev.only("dfplayer"), hole="A30"))
+    hit = run_quiet(check_physical, bad, dev)[0] > 0
+    print("%-7s physical fault: a module soldered on the board" % ("caught" if hit else "MISSED"))
     ok = ok and hit
     if pcb:
         import pcbnew
         if run_quiet(check_pcb, pcbnew.LoadBoard(str(pcb)), docs)[0]:
             print("PCB self-test skipped: the unmodified board does not pass")
             return False
-        cut = hole(docs["cuts"][0]["hole"])
+        # a board with cuts: bridge one. Without cuts: break a strip, and check
+        # a listed cut that still has copper is reported.
+        cut = hole(docs["cuts"][0]["hole"]) if docs["cuts"] else None
+        broken = hole(next(w["to_hole"] for w in docs["wires"] if hole(w["to_hole"])[1] == 0))
         n_ok = n = 0
-        for name in ("strip removed", "cut bridged", "rows shorted"):
+        names = ["strip removed", "rows shorted"]
+        names += ["cut bridged"] if cut else ["strip broken", "cut listed but not made"]
+        for name in names:
             board = pcbnew.LoadBoard(str(pcb))
             edges = [d for d in board.GetDrawings() if d.GetLayer() == pcbnew.Edge_Cuts]
             ox = min(d.GetBoundingBox().GetLeft() + d.GetWidth() / 2 for d in edges)
@@ -765,13 +774,26 @@ def selftest(docs, dev, fw, uno_syms, pcb):
                     if t.GetLayer() == pcbnew.B_Cu and abs(t.GetStart().y - row0) < 1000 \
                             and abs(t.GetEnd().y - row0) < 1000:
                         board.RemoveNative(t)
+            elif name == "strip broken":
+                row0 = v((1, 0)).y
+                left, right = v((broken[0], 0)).x, v((broken[0] + 1, 0)).x
+                for t in list(board.GetTracks()):
+                    if t.GetLayer() == pcbnew.B_Cu and abs(t.GetStart().y - row0) < 1000 \
+                            and abs(t.GetEnd().y - row0) < 1000 \
+                            and min(t.GetStart().x, t.GetEnd().x) >= left - 1000 \
+                            and max(t.GetStart().x, t.GetEnd().x) <= right + 1000:
+                        board.RemoveNative(t)
             elif name == "cut bridged":
                 add((cut[0] - 1, cut[1]), (cut[0] + 1, cut[1]))
-            else:
+            elif name == "rows shorted":
                 add((40, 0), (40, 2))
             target = folder / (name.replace(" ", "_") + ".kicad_pcb")
             pcbnew.SaveBoard(str(target), board)
-            failed, lines = run_quiet(check_pcb, pcbnew.LoadBoard(str(target)), docs)
+            against = docs
+            if name == "cut listed but not made":
+                against = copy.deepcopy(docs)
+                against["cuts"].append(dict(step="1", section="x", hole="A30"))
+            failed, lines = run_quiet(check_pcb, pcbnew.LoadBoard(str(target)), against)
             n += 1
             n_ok += failed > 0
             print("%-7s PCB fault: %s (%d failing checks)" % ("caught" if failed else "MISSED", name, failed))

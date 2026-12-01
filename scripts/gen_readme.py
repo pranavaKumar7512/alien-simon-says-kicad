@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import design as d  # noqa: E402
+import step_tests_text as stt  # noqa: E402
 
 GAME = "https://github.com/pranavaKumar7512/alien-simon-says-arduino"
 IMG = os.path.join(ROOT, "docs", "images")
@@ -68,6 +69,7 @@ def steps():
         top = crop(slug + "-top")
         angled = crop(slug + "-iso")
         out += ["### Step %d - %s" % (i, title), "", STEP_TEXT[key], "",
+                "Test sketch: [`%s`](%s)" % (stt.sketch_name(i, key), stt.sketch_path(i, key)), "",
                 '<img src="%s" alt="Step %d, %s: top view" width="100%%">' % (top, i, title), ""]
         rows = [[w["module"] + " " + w["pin_name"], "`%s`" % w["hole_name"], w["colour_name"]]
                 for w in wires if w["section"] == key]
@@ -120,6 +122,35 @@ def readme():
     under = crop("full-bottom", out="underside", width=1600, margin=0)
     uno = [[n, net, title] for _, _, n, net, _, sec in d.UNO_WIRES
            for key, title, _ in d.SECTIONS if key == sec]
+    trows = [["%d %s" % (i, key), "`%s`" % stt.sketch_name(i, key),
+              "USB only, supply unplugged" if stt.POWER[key] == "usb"
+              else "upload with the `A2` wire pulled, then run on the supply, never on USB (procedure below)",
+              stt.EXPECT[key], stt.SIM[key]]
+             for i, (key, _, _) in enumerate(d.SECTIONS, start=1)]
+    tests_section = f"""## Test each step
+
+Every build step has a test sketch in [`step-tests/`](step-tests/README.md): upload it
+after finishing that step, then compare with the expected result. One command runs the
+offline wiring check for all {len(d.SECTIONS)} steps and then the simulation of each:
+
+```sh
+{stt.SINGLE_COMMAND}              # add --wiring-only for just the free offline check
+```
+
+{stt.QUOTA_NOTE} Current results, step by step: [step-tests/STATUS.md](step-tests/STATUS.md).
+
+{table(["Step", "Sketch to upload", "How to run it", "What to expect", "Simulation"], trows)}
+
+**Run safely.** USB and the 5 V supply are never connected together. Strips, servo and
+motor never run from USB. For steps 6 to 8, and for any older test run on a bench built
+past step 5, the Uno 5V wire at hole `A2` puts USB on the strip row, so: unplug the
+supply, pull the Uno 5V wire from `A2`, upload over USB, unplug USB, reseat the `A2`
+wire, meter +5 V against both grounds, then connect the supply. The Serial Monitor
+cannot be used on the supply: read D13 and the LCD. Each step's README has the details.
+
+Nothing was tested on hardware. **Passing a test is not approval to power up.**
+
+"""
     return f"""# Alien Simon Says - Stripboard Build
 
 A **wiring-only** build of the **Alien Simon Says** memory game on a
@@ -208,7 +239,7 @@ ground strips. Note that column 1 is on the **right** from this side.
 
 <img src="{under}" alt="Underside of the stripboard with the bus wires" width="100%">
 
-## View it in KiCad
+{tests_section}## View it in KiCad
 
 {view_steps}
 
@@ -290,7 +321,8 @@ Results from 2026-11-30:
 | Wiring against the firmware (`scripts/verify_firmware.py`) | 205 passed, 0 failed |
 | Independent stripboard short/open check (`scripts/verify_build.py`) | 57 passed, 0 failed; self-test caught 75 of 75 table faults, 2 of 2 physical faults and 4 of 4 board faults |
 | Board generator run twice (`scripts/gen_pcb.py`) | identical board file |
-| Wokwi simulation | no scenario run on this design; the project compiles and has the same connections as the earlier soldered-module design |
+| Wokwi simulation of the whole design | no scenario run; the project compiles and has the same connections as the earlier soldered-module design |
+| Per-step tests (`step-tests/`) | wiring check passes for all 8 steps; steps 1-5 simulated and pass; steps 6-8 compile but were not simulated (Wokwi quota used up). See [step-tests/STATUS.md](step-tests/STATUS.md) |
 
 Not covered: servo and motor movement, current, voltage drop, soldering and the
 real parts. Details: [sim/SIMULATION.md](sim/SIMULATION.md).
@@ -305,7 +337,8 @@ real parts. Details: [sim/SIMULATION.md](sim/SIMULATION.md).
 | `3d/`, `lib/` | 3D models, symbols and footprints |
 | `scripts/` | Generators and checks; `design.py` is the single source of truth |
 | `stripforge/` | StripForge settings (`stripboard.toml`, generated) and the plugin's own working files |
-| `sim/`, `wokwi/` | Simulation generator and ready-to-run project |
+| `sim/`, `wokwi/` | Simulation generator, step test runner and ready-to-run project |
+| `step-tests/` | A test sketch, scenario and simulation for every build step, and `STATUS.md` |
 | `out/` | Renders and check reports |
 
 <details>

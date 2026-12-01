@@ -93,6 +93,15 @@ Must NOT beep. A short chirp that fades can be a capacitor inside a connected mo
 - **GND_LOAD** at C2 must NOT beep with +5V at A2
 - **GND_LOGIC** at AI2 must NOT beep with +5V at A2
 
+### Test sketch for this step
+
+- Sketch to upload: `step-tests/01-power/step_01_power/step_01_power.ino`
+- Details and bench procedure: `step-tests/01-power/README.md`
+- How to run it safely: USB and the 5 V supply are never connected together. Upload over USB with the 5 V supply unplugged (and the barrel-jack wire unplugged from the supply). This is the only power for the test. On a bench already built past step 5, the Uno 5V wire at `A2` puts USB on the strip row: use the procedure below instead.
+- What to expect: D13 (the Uno's on-board LED) blinks once a second. Meter row A against the Uno GND pin: about 4.7 to 5.1 V.
+- Simulation status: simulated, passes.
+- Passing this test is **not** approval to power up.
+
 ### Look at
 
 - KiCad step files: `build-steps/01-power/`
@@ -163,6 +172,15 @@ Must NOT beep. A short chirp that fades can be a capacitor inside a connected mo
 | U1 pin 6 (SPK1) | LS1 pin 1 (SPK1) | SPK1 | grey (#808080) | hook-up wire |
 | U1 pin 8 (SPK2) | LS1 pin 2 (SPK2) | SPK2 | grey (#808080) | hook-up wire |
 
+### Test sketch for this step
+
+- Sketch to upload: `step-tests/02-sound/step_02_sound/step_02_sound.ino`
+- Details and bench procedure: `step-tests/02-sound/README.md`
+- How to run it safely: USB and the 5 V supply are never connected together. Upload over USB with the 5 V supply unplugged (and the barrel-jack wire unplugged from the supply). This is the only power for the test. On a bench already built past step 5, the Uno 5V wire at `A2` puts USB on the strip row: use the procedure below instead.
+- What to expect: Track 1 plays once, quietly. D13: slow blink = waiting, fast blink = PASS, three flashes then a pause = FAIL.
+- Simulation status: simulated, passes.
+- Passing this test is **not** approval to power up.
+
 ### Look at
 
 - KiCad step files: `build-steps/02-sound/`
@@ -223,6 +241,15 @@ Press test, one button at a time (meter on the two holes of that button):
 
 - Rows AI (logic ground) and AJ (+5V once step 5 is wired) are neighbour strips. Check the joints at AI12, AI22, AI32, AI42 for solder bridges: AI12 must NOT beep with AJ12. Meter again after the LCD step.
 
+### Test sketch for this step
+
+- Sketch to upload: `step-tests/03-buttons/step_03_buttons/step_03_buttons.ino`
+- Details and bench procedure: `step-tests/03-buttons/README.md`
+- How to run it safely: USB and the 5 V supply are never connected together. Upload over USB with the 5 V supply unplugged (and the barrel-jack wire unplugged from the supply). This is the only power for the test. On a bench already built past step 5, the Uno 5V wire at `A2` puts USB on the strip row: use the procedure below instead.
+- What to expect: D13 lights while a button is held and blinks fast after all four buttons were pressed.
+- Simulation status: simulated, passes.
+- Passing this test is **not** approval to power up.
+
 ### Look at
 
 - KiCad step files: `build-steps/03-buttons/`
@@ -257,6 +284,15 @@ Must NOT beep. A short chirp that fades can be a capacitor inside a connected mo
 - **GND_LOGIC** at S26 must NOT beep with +5V at A2; START_LED at AD2; START_SW at AC2
 - **START_LED** at AD2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; START_SW at AC2
 - **START_SW** at AC2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26
+
+### Test sketch for this step
+
+- Sketch to upload: `step-tests/04-start/step_04_start/step_04_start.ino`
+- Details and bench procedure: `step-tests/04-start/README.md`
+- How to run it safely: USB and the 5 V supply are never connected together. Upload over USB with the 5 V supply unplugged (and the barrel-jack wire unplugged from the supply). This is the only power for the test. On a bench already built past step 5, the Uno 5V wire at `A2` puts USB on the strip row: use the procedure below instead.
+- What to expect: D13 blinks slowly until Start is pressed. The ring light shows for about half a second per press, then D13 blinks fast (PASS). Three flashes = FAIL.
+- Simulation status: simulated, passes.
+- Passing this test is **not** approval to power up.
 
 ### Look at
 
@@ -303,6 +339,15 @@ Must NOT beep. A short chirp that fades can be a capacitor inside a connected mo
 - **LCD_SDA** at AE2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26
 
 - AJ8 (+5V) must NOT beep with AI9 (logic ground). AI and AJ are neighbour strips. One solder bridge would short the supply.
+
+### Test sketch for this step
+
+- Sketch to upload: `step-tests/05-lcd/step_05_lcd/step_05_lcd.ino`
+- Details and bench procedure: `step-tests/05-lcd/README.md`
+- How to run it safely: USB and the 5 V supply are never connected together. Upload over USB with the 5 V supply unplugged (and the barrel-jack wire unplugged from the supply). This is the only power for the test. On a bench already built past step 5, the Uno 5V wire at `A2` puts USB on the strip row: use the procedure below instead.
+- What to expect: The LCD shows `STEP 05 LCD TEST`, counts up, then `PASS COUNT 0020`. D13 blinks fast.
+- Simulation status: simulated, passes.
+- Passing this test is **not** approval to power up.
 
 ### Look at
 
@@ -359,6 +404,15 @@ Must NOT beep. A short chirp that fades can be a capacitor inside a connected mo
 - **NEO_RED** at H2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; NEO_YELLOW at G2
 - **NEO_YELLOW** at G2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26
 
+### Test sketch for this step
+
+- Sketch to upload: `step-tests/06-strips/step_06_strips/step_06_strips.ino`
+- Details and bench procedure: `step-tests/06-strips/README.md`
+- How to run it safely: USB and the 5 V supply are never connected together. Strips, servo and motor never run from USB. The Uno 5V wire at hole `A2` and the loads share row A, so: unplug the supply; pull the Uno 5V wire from `A2`; upload over USB; unplug USB; reseat the `A2` wire; meter +5 V against both grounds; then connect the supply. The Serial Monitor cannot be used while the supply is connected: read D13 (and the LCD, if fitted).
+- What to expect: Each strip lights in turn at low brightness: red, green, blue, then yellow (amber). Then all are dark and D13 blinks fast. The colours are judged by eye.
+- Simulation status: compiles; NOT simulated (Wokwi quota used up).
+- Passing this test is **not** approval to power up.
+
 ### Look at
 
 - KiCad step files: `build-steps/06-strips/`
@@ -392,6 +446,15 @@ Must NOT beep. A short chirp that fades can be a capacitor inside a connected mo
 - **+5V** at A2 must NOT beep with GND_LOAD at C2; GND_LOGIC at S26; SERVO_PWM at V2
 - **GND_LOAD** at C2 must NOT beep with +5V at A2; SERVO_PWM at V2
 - **SERVO_PWM** at V2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26
+
+### Test sketch for this step
+
+- Sketch to upload: `step-tests/07-servo/step_07_servo/step_07_servo.ino`
+- Details and bench procedure: `step-tests/07-servo/README.md`
+- How to run it safely: USB and the 5 V supply are never connected together. Strips, servo and motor never run from USB. The Uno 5V wire at hole `A2` and the loads share row A, so: unplug the supply; pull the Uno 5V wire from `A2`; upload over USB; unplug USB; reseat the `A2` wire; meter +5 V against both grounds; then connect the supply. The Serial Monitor cannot be used while the supply is connected: read D13 (and the LCD, if fitted).
+- What to expect: D13 blinks fast for 10 s (keep clear of the arm), then the arm makes one slow out-and-back move and D13 blinks fast again.
+- Simulation status: compiles; NOT simulated (Wokwi quota used up).
+- Passing this test is **not** approval to power up.
 
 ### Look at
 
@@ -442,10 +505,28 @@ Must NOT beep. A short chirp that fades can be a capacitor inside a connected mo
 
 Before any motor test: secure the VB- wire (C56) and meter it to GND_LOAD. It must beep. A loose C56 sends motor current back through the thin logic ground and the Uno.
 
+### Test sketch for this step
+
+- Sketch to upload: `step-tests/08-motor/step_08_motor/step_08_motor.ino`
+- Details and bench procedure: `step-tests/08-motor/README.md`
+- How to run it safely: USB and the 5 V supply are never connected together. Strips, servo and motor never run from USB. The Uno 5V wire at hole `A2` and the loads share row A, so: unplug the supply; pull the Uno 5V wire from `A2`; upload over USB; unplug USB; reseat the `A2` wire; meter +5 V against both grounds; then connect the supply. The Serial Monitor cannot be used while the supply is connected: read D13 (and the LCD, if fitted).
+- What to expect: Six stages, each waiting for the red play button. Meter checks first, then short low-power bursts with the motor disconnected. The motor turns only in stages 5 and 6. D13 blinks fast at the end.
+- Simulation status: compiles; NOT simulated (Wokwi quota used up).
+- Passing this test is **not** approval to power up.
+
 ### Look at
 
 - KiCad step files: `build-steps/08-motor/`
 - Picture: `out/renders/08-motor-top.png`
+
+## Testing each step
+
+Every step has a test sketch in `step-tests/` (see `step-tests/README.md`). Each step above says which sketch to upload, how to run it safely and what to expect.
+
+- One command runs everything: `python sim/run_all_step_tests.py`. It runs the offline wiring check for all 8 steps (`sim/check_step_wiring.py`), then the Wokwi simulation of each step. `--wiring-only` runs just the free offline check.
+- The Wokwi simulation needs a Wokwi CI token and CI minutes. The free plan's monthly minutes ran out on 2026-12-01, so steps 6, 7 and 8 were never simulated: the command prints `SKIPPED: Wokwi quota` for a step it cannot run and never counts it as a pass. Their wiring is still checked offline (`--wiring-only`).
+- Current results, per step and with what is unproven: `step-tests/STATUS.md`.
+- Nothing has been tested on hardware. A passing test, simulated or on the bench, is **not** approval to power up: the Power section below still applies.
 
 ## Last: bus wires (fit after every step)
 

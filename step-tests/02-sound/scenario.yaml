@@ -1,0 +1,11 @@
+name: "Step 02 sound: DFPlayer plays track 1 at low volume"
+version: 1
+author: "Alien Simon Says"
+# The sketch sends the volume and play commands once (after a 1.5 s boot wait), then repeats a
+# STATE line every 250 ms that carries the play command bytes. The DFPlayer mock sends its
+# "play finished" reply about 2 s after the play command, and the sketch then repeats PASS.
+# A missing RX/TX wire means no reply: the last wait is never matched and wokwi-cli times out.
+steps:
+  - wait-serial: "READY step_02_sound"
+  - wait-serial: "STATE sound track=1 vol=10 finished=0 cmd=7E FF 06 12 00 00 01 FE E8 EF"
+  - wait-serial: "PASS sound track=1 vol=10"

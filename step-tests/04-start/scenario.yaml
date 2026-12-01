@@ -1,0 +1,15 @@
+name: "Step 04 start: press Start once, the ring LED lights"
+version: 1
+author: "Alien Simon Says"
+# The sketch repeats its STATE line every 250 ms, so the wait below starts after a delay
+# and still sees a fresh line. A missing or wrong Start wire leaves the wait unmatched
+# until wokwi-cli times out, which is a FAIL. The LED itself is only seen by the sketch's
+# own drive state (LED=1); the simulation does not show the LED wire (see README).
+steps:
+  - wait-serial: "READY step_04_start"
+  - delay: 300ms
+  - set-control: {part-id: button-start, name: pressed, value: 1}
+  - delay: 200ms
+  - set-control: {part-id: button-start, name: pressed, value: 0}
+  - delay: 500ms
+  - wait-serial: "PASS start START=1 LED=1"

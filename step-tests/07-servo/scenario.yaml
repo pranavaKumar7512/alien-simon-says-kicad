@@ -1,0 +1,13 @@
+name: "Step 07 servo: 10 s warning, one slow out-and-back within the game's travel"
+version: 1
+author: "Alien Simon Says"
+# No buttons: the arming warning is timed, so the same scenario runs on diagram.json and
+# diagram-alone.json. The sketch repeats its STATE and PASS lines (every 250 ms), so each
+# wait-serial sees a fresh line. There are no delay steps: wait-serial would miss output printed
+# during a delay. The sim checks the commanded pulse through the sketch's own OCR1A register
+# report (OCR1A = 2 x pulse_us). It does not measure the D9 waveform or the arm position.
+steps:
+  - wait-serial: "READY step_07_servo"
+  - wait-serial: "STATE phase=WARNING pulse_us=1500 OCR1A=0"
+  - wait-serial: "STATE phase=HOLD pulse_us=2300 OCR1A=4600"
+  - wait-serial: "PASS servo phase=DONE pulse_us=1500 OCR1A=0"

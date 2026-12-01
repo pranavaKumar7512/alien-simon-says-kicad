@@ -1,0 +1,418 @@
+{
+  "version": 1,
+  "editor": "wokwi",
+  "author": "Alien Simon Says",
+  "parts": [
+    {
+      "type": "wokwi-servo",
+      "id": "servo-visual-only",
+      "top": 601,
+      "left": 1070,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 990,
+      "left": 401,
+      "rotate": 45,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "button-red",
+      "top": 369.013,
+      "left": 409.209,
+      "rotate": 135,
+      "attrs": {
+        "color": "black"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "button-green",
+      "top": 409.743,
+      "left": 449.939,
+      "rotate": 135,
+      "attrs": {
+        "color": "black"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "button-blue",
+      "top": 450.472,
+      "left": 490.668,
+      "rotate": 135,
+      "attrs": {
+        "color": "black"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "button-yellow",
+      "top": 491.201,
+      "left": 531.397,
+      "rotate": 135,
+      "attrs": {
+        "color": "black"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "button-start",
+      "top": 531.931,
+      "left": 572.127,
+      "rotate": 135,
+      "attrs": {
+        "color": "gray"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "mp3-tx-resistor",
+      "top": 340.902,
+      "left": 376.784,
+      "rotate": 135,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "chip-dfplayer-mock",
+      "id": "dfplayer-mock",
+      "top": 855,
+      "left": 30,
+      "rotate": 45,
+      "attrs": {
+        "completionDelayMs": "2000"
+      }
+    },
+    {
+      "type": "chip-visual-speaker",
+      "id": "visual-speaker",
+      "top": 1186,
+      "left": 30,
+      "rotate": 45,
+      "attrs": {}
+    },
+    {
+      "type": "chip-grove-jhd1804",
+      "id": "lcd",
+      "top": 285,
+      "left": 20,
+      "rotate": 45,
+      "attrs": {}
+    },
+    {
+      "type": "chip-barrel-jack-breakout",
+      "id": "barrel-jack-breakout",
+      "top": 105,
+      "left": 930,
+      "rotate": 45,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led-strip",
+      "id": "neopixel-red",
+      "top": 420,
+      "left": 1560,
+      "rotate": 225,
+      "attrs": {
+        "pixels": "6",
+        "pixelSize": "2020"
+      }
+    },
+    {
+      "type": "wokwi-led-strip",
+      "id": "neopixel-green",
+      "top": 420,
+      "left": 1760,
+      "rotate": 225,
+      "attrs": {
+        "pixels": "6",
+        "pixelSize": "2020"
+      }
+    },
+    {
+      "type": "wokwi-led-strip",
+      "id": "neopixel-blue",
+      "top": 620,
+      "left": 1560,
+      "rotate": 225,
+      "attrs": {
+        "pixels": "6",
+        "pixelSize": "2020"
+      }
+    },
+    {
+      "type": "wokwi-led-strip",
+      "id": "neopixel-yellow",
+      "top": 620,
+      "left": 1760,
+      "rotate": 225,
+      "attrs": {
+        "pixels": "6",
+        "pixelSize": "2020"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led-start",
+      "top": 500,
+      "left": 650,
+      "attrs": {
+        "color": "green"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "uno:5V",
+      "lcd:VCC",
+      "#FFA500",
+      []
+    ],
+    [
+      "uno:5V",
+      "servo-visual-only:V+",
+      "#FFA500",
+      []
+    ],
+    [
+      "uno:5V",
+      "barrel-jack-breakout:5V",
+      "#FF0000",
+      []
+    ],
+    [
+      "uno:5V",
+      "neopixel-red:VDD",
+      "#FF0000",
+      []
+    ],
+    [
+      "uno:5V",
+      "neopixel-green:VDD",
+      "#FFA500",
+      []
+    ],
+    [
+      "uno:5V",
+      "neopixel-blue:VDD",
+      "#FFA500",
+      []
+    ],
+    [
+      "uno:5V",
+      "neopixel-yellow:VDD",
+      "#FF0000",
+      []
+    ],
+    [
+      "uno:5V",
+      "dfplayer-mock:VCC",
+      "#FF0000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "uno:GND.2",
+      "#000000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "lcd:GND",
+      "#000000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "servo-visual-only:GND",
+      "#000000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "barrel-jack-breakout:GND",
+      "#C4A484",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "neopixel-red:VSS",
+      "#FFFFFF",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "neopixel-green:VSS",
+      "#808080",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "neopixel-blue:VSS",
+      "#A52A2A",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "neopixel-yellow:VSS",
+      "#800080",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "button-red:2.l",
+      "#000000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "button-green:2.l",
+      "#000000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "button-blue:2.l",
+      "#000000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "button-yellow:2.l",
+      "#000000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "button-start:2.r",
+      "#000000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "dfplayer-mock:GND",
+      "#000000",
+      []
+    ],
+    [
+      "uno:A0",
+      "button-yellow:1.l",
+      "#FFFF00",
+      []
+    ],
+    [
+      "uno:A1",
+      "button-start:1.l",
+      "#0000FF",
+      []
+    ],
+    [
+      "uno:A3",
+      "led-start:A",
+      "#00FF00",
+      []
+    ],
+    [
+      "uno:A4",
+      "lcd:SDA",
+      "#FFFFFF",
+      []
+    ],
+    [
+      "uno:A5",
+      "lcd:SCL",
+      "#FFFF00",
+      []
+    ],
+    [
+      "uno:2",
+      "neopixel-red:DIN",
+      "#FFFF00",
+      []
+    ],
+    [
+      "uno:3",
+      "neopixel-yellow:DIN",
+      "#FFFF00",
+      []
+    ],
+    [
+      "uno:4",
+      "neopixel-blue:DIN",
+      "#FFFF00",
+      []
+    ],
+    [
+      "uno:6",
+      "button-red:1.l",
+      "#0000FF",
+      []
+    ],
+    [
+      "uno:7",
+      "button-green:1.l",
+      "#FFA500",
+      []
+    ],
+    [
+      "uno:8",
+      "button-blue:1.l",
+      "#808080",
+      []
+    ],
+    [
+      "uno:9",
+      "servo-visual-only:PWM",
+      "#FFFF00",
+      []
+    ],
+    [
+      "uno:10",
+      "dfplayer-mock:TX",
+      "#0000FF",
+      []
+    ],
+    [
+      "uno:11",
+      "mp3-tx-resistor:1",
+      "#800080",
+      []
+    ],
+    [
+      "uno:12",
+      "neopixel-green:DIN",
+      "#FFFF00",
+      []
+    ],
+    [
+      "mp3-tx-resistor:2",
+      "dfplayer-mock:RX",
+      "#800080",
+      []
+    ],
+    [
+      "visual-speaker:SPK1",
+      "dfplayer-mock:SPK1",
+      "green",
+      []
+    ],
+    [
+      "visual-speaker:SPK2",
+      "dfplayer-mock:SPK2",
+      "green",
+      []
+    ],
+    [
+      "led-start:C",
+      "button-start:2.r",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

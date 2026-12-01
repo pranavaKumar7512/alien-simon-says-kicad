@@ -103,6 +103,8 @@ your board. The full instructions, with meter checks after every step, are in
 
 Bring the barrel breakout's 5 V and ground wires to the board and run the Uno's 5 V and two ground wires. Row **A** is the +5 V strip, row **C** the load ground, row **AI** the logic ground. The two heavy bus wires under rows A and C go on **last**, after every other lead on those rows.
 
+Test sketch: [`step_01_power`](step-tests/01-power/step_01_power/step_01_power.ino)
+
 <img src="docs/images/01-power-top.jpg" alt="Step 1, Power: top view" width="100%">
 
 <details>
@@ -127,6 +129,8 @@ KiCad file: [`build-steps/01-power/`](build-steps/01-power)
 ### Step 2 - Sound
 
 Solder the 1 kOhm resistor and two wire links, then run four wires from the board to the DFPlayer beside it. Wire the speaker straight to the DFPlayer's two speaker pins.
+
+Test sketch: [`step_02_sound`](step-tests/02-sound/step_02_sound/step_02_sound.ino)
 
 <img src="docs/images/02-sound-top.jpg" alt="Step 2, Sound: top view" width="100%">
 
@@ -174,6 +178,8 @@ KiCad file: [`build-steps/02-sound/`](build-steps/02-sound)
 
 Run two wires to each of the four 2-leg push buttons: one signal, one ground. No resistors. The buttons stay off the board, left to right Button 1 to 4.
 
+Test sketch: [`step_03_buttons`](step-tests/03-buttons/step_03_buttons/step_03_buttons.ino)
+
 <img src="docs/images/03-buttons-top.jpg" alt="Step 3, Play buttons: top view" width="100%">
 
 <details>
@@ -206,6 +212,8 @@ KiCad file: [`build-steps/03-buttons/`](build-steps/03-buttons)
 
 Wire the ring-lit Start button: switch, shared common and ring light. No resistor on the light.
 
+Test sketch: [`step_04_start`](step-tests/04-start/step_04_start/step_04_start.ino)
+
 <img src="docs/images/04-start-top.jpg" alt="Step 4, Start button: top view" width="100%">
 
 <details>
@@ -230,6 +238,8 @@ KiCad file: [`build-steps/04-start/`](build-steps/04-start)
 ### Step 5 - LCD
 
 Run the long +5 V link to the bottom row, then wire the LCD's power and I2C lines.
+
+Test sketch: [`step_05_lcd`](step-tests/05-lcd/step_05_lcd/step_05_lcd.ino)
 
 <img src="docs/images/05-lcd-top.jpg" alt="Step 5, LCD: top view" width="100%">
 
@@ -262,6 +272,8 @@ KiCad file: [`build-steps/05-lcd/`](build-steps/05-lcd)
 ### Step 6 - LED strips
 
 Wire the four LED strips: power, ground and one data line each. The strips are not chained.
+
+Test sketch: [`step_06_strips`](step-tests/06-strips/step_06_strips/step_06_strips.ino)
 
 <img src="docs/images/06-strips-top.jpg" alt="Step 6, LED strips: top view" width="100%">
 
@@ -299,6 +311,8 @@ KiCad file: [`build-steps/06-strips/`](build-steps/06-strips)
 
 Wire the servo: signal, +5 V and ground.
 
+Test sketch: [`step_07_servo`](step-tests/07-servo/step_07_servo/step_07_servo.ino)
+
 <img src="docs/images/07-servo-top.jpg" alt="Step 7, Servo: top view" width="100%">
 
 <details>
@@ -322,6 +336,8 @@ KiCad file: [`build-steps/07-servo/`](build-steps/07-servo)
 ### Step 8 - Motor
 
 Wire the motor driver, then connect the motor straight to the driver's output terminals.
+
+Test sketch: [`step_08_motor`](step-tests/08-motor/step_08_motor/step_08_motor.ino)
 
 <img src="docs/images/08-motor-top.jpg" alt="Step 8, Motor: top view" width="100%">
 
@@ -359,6 +375,38 @@ No track cuts are needed. The two thick wires reinforce the +5 V and load
 ground strips. Note that column 1 is on the **right** from this side.
 
 <img src="docs/images/underside.jpg" alt="Underside of the stripboard with the bus wires" width="100%">
+
+## Test each step
+
+Every build step has a test sketch in [`step-tests/`](step-tests/README.md): upload it
+after finishing that step, then compare with the expected result. One command runs the
+offline wiring check for all 8 steps and then the simulation of each:
+
+```sh
+python sim/run_all_step_tests.py              # add --wiring-only for just the free offline check
+```
+
+The Wokwi simulation needs a Wokwi CI token and CI minutes. The free plan's monthly minutes ran out on 2026-12-01, so steps 6, 7 and 8 were never simulated: the command prints `SKIPPED: Wokwi quota` for a step it cannot run and never counts it as a pass. Their wiring is still checked offline (`--wiring-only`). Current results, step by step: [step-tests/STATUS.md](step-tests/STATUS.md).
+
+| Step | Sketch to upload | How to run it | What to expect | Simulation |
+|---|---|---|---|---|
+| 1 power | `step_01_power` | USB only, supply unplugged | D13 (the Uno's on-board LED) blinks once a second. Meter row A against the Uno GND pin: about 4.7 to 5.1 V. | simulated, passes |
+| 2 sound | `step_02_sound` | USB only, supply unplugged | Track 1 plays once, quietly. D13: slow blink = waiting, fast blink = PASS, three flashes then a pause = FAIL. | simulated, passes |
+| 3 buttons | `step_03_buttons` | USB only, supply unplugged | D13 lights while a button is held and blinks fast after all four buttons were pressed. | simulated, passes |
+| 4 start | `step_04_start` | USB only, supply unplugged | D13 blinks slowly until Start is pressed. The ring light shows for about half a second per press, then D13 blinks fast (PASS). Three flashes = FAIL. | simulated, passes |
+| 5 lcd | `step_05_lcd` | USB only, supply unplugged | The LCD shows `STEP 05 LCD TEST`, counts up, then `PASS COUNT 0020`. D13 blinks fast. | simulated, passes |
+| 6 strips | `step_06_strips` | upload with the `A2` wire pulled, then run on the supply, never on USB (procedure below) | Each strip lights in turn at low brightness: red, green, blue, then yellow (amber). Then all are dark and D13 blinks fast. The colours are judged by eye. | compiles; NOT simulated (Wokwi quota used up) |
+| 7 servo | `step_07_servo` | upload with the `A2` wire pulled, then run on the supply, never on USB (procedure below) | D13 blinks fast for 10 s (keep clear of the arm), then the arm makes one slow out-and-back move and D13 blinks fast again. | compiles; NOT simulated (Wokwi quota used up) |
+| 8 motor | `step_08_motor` | upload with the `A2` wire pulled, then run on the supply, never on USB (procedure below) | Six stages, each waiting for the red play button. Meter checks first, then short low-power bursts with the motor disconnected. The motor turns only in stages 5 and 6. D13 blinks fast at the end. | compiles; NOT simulated (Wokwi quota used up) |
+
+**Run safely.** USB and the 5 V supply are never connected together. Strips, servo and
+motor never run from USB. For steps 6 to 8, and for any older test run on a bench built
+past step 5, the Uno 5V wire at hole `A2` puts USB on the strip row, so: unplug the
+supply, pull the Uno 5V wire from `A2`, upload over USB, unplug USB, reseat the `A2`
+wire, meter +5 V against both grounds, then connect the supply. The Serial Monitor
+cannot be used on the supply: read D13 and the LCD. Each step's README has the details.
+
+Nothing was tested on hardware. **Passing a test is not approval to power up.**
 
 ## View it in KiCad
 
@@ -446,7 +494,8 @@ Results from 2026-11-30:
 | Wiring against the firmware (`scripts/verify_firmware.py`) | 205 passed, 0 failed |
 | Independent stripboard short/open check (`scripts/verify_build.py`) | 57 passed, 0 failed; self-test caught 75 of 75 table faults, 2 of 2 physical faults and 4 of 4 board faults |
 | Board generator run twice (`scripts/gen_pcb.py`) | identical board file |
-| Wokwi simulation | no scenario run on this design; the project compiles and has the same connections as the earlier soldered-module design |
+| Wokwi simulation of the whole design | no scenario run; the project compiles and has the same connections as the earlier soldered-module design |
+| Per-step tests (`step-tests/`) | wiring check passes for all 8 steps; steps 1-5 simulated and pass; steps 6-8 compile but were not simulated (Wokwi quota used up). See [step-tests/STATUS.md](step-tests/STATUS.md) |
 
 Not covered: servo and motor movement, current, voltage drop, soldering and the
 real parts. Details: [sim/SIMULATION.md](sim/SIMULATION.md).
@@ -461,7 +510,8 @@ real parts. Details: [sim/SIMULATION.md](sim/SIMULATION.md).
 | `3d/`, `lib/` | 3D models, symbols and footprints |
 | `scripts/` | Generators and checks; `design.py` is the single source of truth |
 | `stripforge/` | StripForge settings (`stripboard.toml`, generated) and the plugin's own working files |
-| `sim/`, `wokwi/` | Simulation generator and ready-to-run project |
+| `sim/`, `wokwi/` | Simulation generator, step test runner and ready-to-run project |
+| `step-tests/` | A test sketch, scenario and simulation for every build step, and `STATUS.md` |
 | `out/` | Renders and check reports |
 
 <details>

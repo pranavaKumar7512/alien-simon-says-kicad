@@ -1,0 +1,11 @@
+name: "Step 05 LCD: counter reaches PASS with no failed transfers"
+version: 1
+author: "Alien Simon Says"
+# The sketch prints one line every 250 ms. The waits below have no delay between them,
+# so no line can be printed during a gap. The counter must reach 10 and then 20 with
+# zero NACKs: a missing or crossed SDA/SCL wire makes the LCD NACK (or the bus time out),
+# the line becomes "FAIL lcd ..." and the last wait never matches, so wokwi-cli times out.
+steps:
+  - wait-serial: "READY step_05_lcd"
+  - wait-serial: "STATE lcd COUNT 0010 nack=0"
+  - wait-serial: "PASS lcd COUNT 0020 nack=0"

@@ -1,0 +1,31 @@
+name: "Step 08 motor: meter, wire taps (M1A and M1B), bursts, loaded burst"
+version: 1
+author: "Alien Simon Says"
+# The sketch waits for GO at every stage (serial 'g' here; the red play button on the bench)
+# and repeats its WAIT_GO line every 250 ms, so each wait below sees a fresh line.
+# The two taps hold a steady level for 300 ms; expect-pin samples it right after the tap
+# marker, so each tap checks one driver input (M1A = D5 wire, M1B = A2 wire).
+# The simulator cannot show the motor turning: the bursts are only checked by their end lines.
+steps:
+  - wait-serial: "READY step_08_motor"
+  - wait-serial: "WAIT_GO n=1"
+  - write-serial: "g"
+  - wait-serial: "WAIT_GO n=2"
+  - write-serial: "g"
+  - wait-serial: "TAP_M1A_HIGH"
+  - expect-pin: {part-id: motor-driver-mdd3a, pin: M1A, value: 1}
+  - wait-serial: "TAP_M1B_HIGH"
+  - expect-pin: {part-id: motor-driver-mdd3a, pin: M1B, value: 1}
+  - wait-serial: "WAIT_GO n=3"
+  - write-serial: "g"
+  - wait-serial: "BURST_FWD_END"
+  - wait-serial: "WAIT_GO n=4"
+  - write-serial: "g"
+  - wait-serial: "BURST_REV_END"
+  - wait-serial: "WAIT_GO n=5"
+  - write-serial: "g"
+  - wait-serial: "BURST_FWD_END"
+  - wait-serial: "WAIT_GO n=6"
+  - write-serial: "g"
+  - wait-serial: "BURST_FWD_END"
+  - wait-serial: "PASS motor"

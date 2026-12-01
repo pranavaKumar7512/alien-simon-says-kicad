@@ -52,3 +52,11 @@ python scripts/run-wokwi-tests.py --scenario button-remap --no-persist
 ```
 
 `gen_wokwi.py` deletes and rebuilds `sim/run/`.
+
+## Per-step tests
+
+`step-tests/NN-name/` holds a test sketch and scenario per build step, with two generated
+diagrams (steps 1..N, and power step + step N). `python sim/run_step_test.py 03-buttons` runs
+both; `--fault REF:PIN` removes a wire to prove the test can fail. Step 03 is done: it
+passes on both diagrams and fails when a button signal or GND wire is removed, but still
+passes with the +5V wire removed, so the simulation does not check power wiring there.

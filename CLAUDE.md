@@ -19,6 +19,8 @@ add them back). Read `README.md`. Git repo, branch `main`, PUBLIC on GitHub
   generated `stripboard.toml`.
 - `3d/*.wrl` belong to gen_3d.py.
 - `docs/` build guide + CSVs; `build-steps/` per-circuit boards; `sim/` Wokwi.
+- `step-tests/NN-name/` per-step sketch + scenario + generated diagrams; `sim/wokwi_net.py` (shared
+  connectivity), `sim/gen_step_sims.py`, `sim/run_step_test.py NN-name [--fault REF:PIN]`.
 - `out/` reports and renders; `out/work-*` scratch.
 
 ## Rules
@@ -45,3 +47,4 @@ add them back). Read `README.md`. Git repo, branch `main`, PUBLIC on GitHub
   Change `design.py`. Plugin logs in `stripforge/` hold local paths: never commit them.
 - Checks guarded by a part count (`if len(switches) == 4`) or indexing `cuts[0]`
   vanish or crash when parts leave the board: re-count checks after design changes.
+- The Wokwi free plan CI minute quota ran out after about 20 runs (2026-12-01), so steps 06-08 were never simulated. Batch runs with `python sim/run_all_step_tests.py` (it stops calling Wokwi after the first quota error) and check the quota before fanning out workers.

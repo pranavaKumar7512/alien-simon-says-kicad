@@ -15,6 +15,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import design as d  # noqa: E402
+import step_tests_text as stt  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 DOCS = os.path.join(ROOT, "docs")
@@ -372,6 +373,24 @@ def extra_checks(key):
     return out
 
 
+def guide_tests():
+    return [
+        "## Testing each step",
+        "",
+        "Every step has a test sketch in `step-tests/` (see `step-tests/README.md`). Each step "
+        "above says which sketch to upload, how to run it safely and what to expect.",
+        "",
+        "- One command runs everything: `%s`. It runs the offline wiring check for all 8 steps "
+        "(`sim/check_step_wiring.py`), then the Wokwi simulation of each step. "
+        "`--wiring-only` runs just the free offline check." % stt.SINGLE_COMMAND,
+        "- " + stt.QUOTA_NOTE,
+        "- Current results, per step and with what is unproven: `step-tests/STATUS.md`.",
+        "- Nothing has been tested on hardware. A passing test, simulated or on the bench, is "
+        "**not** approval to power up: the Power section below still applies.",
+        "",
+    ]
+
+
 def guide_last():
     return [
         "## Last: bus wires (fit after every step)",
@@ -495,6 +514,7 @@ def guide_step(key, s, st, hnet):
                         "%s pin %s (%s)" % (b, pb, d.pin_name(b, pb)),
                         PARTS[a]["pins"][pa], colour_text(colr), gauge(a, pa)]
                        for a, pa, b, pb, colr, _ in late]) + [""]
+    L += ["### Test sketch for this step", ""] + stt.step_block(s, key) + [""]
     L += ["### Look at", "",
           "- KiCad step files: `build-steps/%02d-%s/`" % (s, key),
           "- Picture: `out/renders/%02d-%s-top.png`" % (s, key), ""]
@@ -557,6 +577,7 @@ def build_guide():
     lines = guide_intro()
     for i, (key, _, _) in enumerate(d.SECTIONS, start=1):
         lines += guide_step(key, i, st, hnet)
+    lines += guide_tests()
     lines += guide_last()
     lines += guide_power()
     path = os.path.join(DOCS, "BUILD_GUIDE.md")

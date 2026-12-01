@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "editor": "wokwi",
+  "author": "Alien Simon Says",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 990,
+      "left": 401,
+      "rotate": 45,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "button-start",
+      "top": 531.931,
+      "left": 572.127,
+      "rotate": 135,
+      "attrs": {
+        "color": "gray"
+      }
+    },
+    {
+      "type": "chip-barrel-jack-breakout",
+      "id": "barrel-jack-breakout",
+      "top": 105,
+      "left": 930,
+      "rotate": 45,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led-start",
+      "top": 500,
+      "left": 650,
+      "attrs": {
+        "color": "green"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "uno:5V",
+      "barrel-jack-breakout:5V",
+      "#FF0000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "uno:GND.2",
+      "#000000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "barrel-jack-breakout:GND",
+      "#C4A484",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "button-start:2.r",
+      "#000000",
+      []
+    ],
+    [
+      "uno:A1",
+      "button-start:1.l",
+      "#0000FF",
+      []
+    ],
+    [
+      "uno:A3",
+      "led-start:A",
+      "#00FF00",
+      []
+    ],
+    [
+      "led-start:C",
+      "button-start:2.r",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

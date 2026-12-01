@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "editor": "wokwi",
+  "author": "Alien Simon Says",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 990,
+      "left": 401,
+      "rotate": 45,
+      "attrs": {}
+    },
+    {
+      "type": "chip-barrel-jack-breakout",
+      "id": "barrel-jack-breakout",
+      "top": 105,
+      "left": 930,
+      "rotate": 45,
+      "attrs": {}
+    },
+    {
+      "type": "chip-mdd3a-board-visual",
+      "id": "motor-driver-mdd3a",
+      "top": 965,
+      "left": 1701,
+      "rotate": 45,
+      "attrs": {}
+    },
+    {
+      "type": "chip-fit0458-motor-visual",
+      "id": "motor-fit0458",
+      "top": 1166,
+      "left": 1301,
+      "rotate": 45,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [
+      "uno:5V",
+      "barrel-jack-breakout:5V",
+      "#FF0000",
+      []
+    ],
+    [
+      "uno:5V",
+      "motor-driver-mdd3a:VB_PLUS",
+      "#FFA500",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "uno:GND.2",
+      "#000000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "barrel-jack-breakout:GND",
+      "#C4A484",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "motor-driver-mdd3a:GND",
+      "#000000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "motor-driver-mdd3a:VB_MINUS",
+      "#000000",
+      []
+    ],
+    [
+      "uno:A2",
+      "motor-driver-mdd3a:M1B",
+      "#00008B",
+      []
+    ],
+    [
+      "uno:5",
+      "motor-driver-mdd3a:M1A",
+      "#808080",
+      []
+    ],
+    [
+      "motor-fit0458:MOTOR_PLUS",
+      "motor-driver-mdd3a:M1_OUT_A",
+      "green",
+      []
+    ],
+    [
+      "motor-fit0458:MOTOR_MINUS",
+      "motor-driver-mdd3a:M1_OUT_B",
+      "green",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

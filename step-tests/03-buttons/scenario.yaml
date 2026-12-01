@@ -1,0 +1,30 @@
+name: "Step 03 buttons: press each play button once"
+version: 1
+author: "Alien Simon Says"
+# The sketch repeats its STATE line every 250 ms, so each wait below starts after a
+# delay and still sees a fresh line (wait-serial misses output printed during a
+# preceding delay). Each press must light exactly its own letter, in order: a missing
+# or crossed wire leaves the wait unmatched until wokwi-cli times out.
+steps:
+  - wait-serial: "READY step_03_buttons"
+  - delay: 300ms
+  - set-control: {part-id: button-red, name: pressed, value: 1}
+  - delay: 200ms
+  - set-control: {part-id: button-red, name: pressed, value: 0}
+  - delay: 500ms
+  - wait-serial: "STATE R=1 G=0 B=0 Y=0"
+  - set-control: {part-id: button-green, name: pressed, value: 1}
+  - delay: 200ms
+  - set-control: {part-id: button-green, name: pressed, value: 0}
+  - delay: 500ms
+  - wait-serial: "STATE R=1 G=1 B=0 Y=0"
+  - set-control: {part-id: button-blue, name: pressed, value: 1}
+  - delay: 200ms
+  - set-control: {part-id: button-blue, name: pressed, value: 0}
+  - delay: 500ms
+  - wait-serial: "STATE R=1 G=1 B=1 Y=0"
+  - set-control: {part-id: button-yellow, name: pressed, value: 1}
+  - delay: 200ms
+  - set-control: {part-id: button-yellow, name: pressed, value: 0}
+  - delay: 500ms
+  - wait-serial: "PASS buttons R=1 G=1 B=1 Y=1"

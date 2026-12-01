@@ -1,0 +1,11 @@
+name: "Step 01 power: the Uno runs and the jack's 5V terminal is on the 5V net"
+version: 1
+author: "Alien Simon Says"
+# The sketch repeats its PASS line every 250 ms, so the wait after the delay sees a fresh line.
+# The simulator has no power model: the expect-pin step only checks the simulated net of the
+# barrel-jack 5V terminal (tables connect it to Uno 5V). It does not test solder, voltage or current.
+steps:
+  - wait-serial: "READY step_01_power"
+  - delay: 1000ms
+  - wait-serial: "PASS power uno_alive"
+  - expect-pin: {part-id: barrel-jack-breakout, pin: 5V, value: 1}

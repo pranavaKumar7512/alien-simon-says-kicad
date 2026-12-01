@@ -40,3 +40,6 @@ build-steps/*/stripforge/*
 !build-steps/*/stripforge/*-stripforge.links.txt
 .history/
 fp-info-cache
+
+# per-step test sketches: compiler output
+step-tests/*/build/

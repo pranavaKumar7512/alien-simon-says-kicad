@@ -1,21 +1,26 @@
-"""Last step of gen_pcb.py: the StripForge KiCad plugin draws the full board's
-copper strips, holes and cut markers (if any) from the cuts and wire links in design.py,
-then the board is checked. The step boards are not touched.
+"""Last step of gen_pcb.py: the StripForge KiCad plugin draws the copper strips,
+holes and cut markers (if any) of the full board and of every step board, from the
+cuts and wire links in design.py. Each board must come out with exactly its own
+cuts and links. Each built board is copied to
+<board folder>/stripforge/<name>-stripforge.kicad_pcb (not in git) for the
+plugin's "Run DRC" button. The full board is then checked with both DRCs; the
+step boards are only built here.
 
 Needs the StripForge plugin installed in KiCad (tested with 0.3.0):
   https://github.com/SomerledDesign/StripForge
 
-Can also be run alone, on a board written by gen_pcb.py or already built:
+Can also be run alone, on boards written by gen_pcb.py or already built:
   "C:/Program Files/KiCad/10.0/bin/python.exe" scripts/gen_stripforge.py
-Writes stripforge/stripboard.toml, out/drc.rpt (plain KiCad DRC) and
-out/drc_stripforge.rpt. Exit code is non-zero if the build or StripForge's DRC fails,
-or if plain KiCad DRC finds anything besides the library warnings StripForge's own
-footprints cause.
+Writes stripforge/stripboard.toml (and one in each build-steps/<step>/stripforge/),
+out/drc.rpt (plain KiCad DRC) and out/drc_stripforge.rpt. Exit code is non-zero if
+a build or the full board's StripForge DRC fails, or if plain KiCad DRC finds
+anything besides the library warnings StripForge's own footprints cause.
 """
 
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -58,10 +63,27 @@ def plugin_dir():
              "Install from File; see README.md), then run this again.")
 
 
-def write_config():
+def step_boards():
+    """[(folder name, section key)] in build order."""
+    return [("%02d-%s" % (i + 1, s[0]), s[0]) for i, s in enumerate(d.SECTIONS)]
+
+
+def write_config(board, config, cuts, links):
+    """The stripboard.toml of one board (paths relative to PROJ)."""
     ox, oy = d.BOARD_ORIGIN
     x, y = d.hole_xy((1, 0))
-    skip = ["MOD_" + m["ref"] for m in d.MODULES] + ["WIRES"]
+    drawn = (PROJ / board).read_text(encoding="utf-8")
+    # only the 3D-only footprints this board has: StripForge warns about others
+    skip = [r for r in ["MOD_" + m["ref"] for m in d.MODULES] + ["WIRES"]
+            if '(property "Reference" "%s"' % r in drawn]
+    full = board == BOARD
+    names = [link[0] for link in links]
+    if full:
+        read = "Wire links %s-%s are read from the board." % (names[0], names[-1])
+    elif names:
+        read = "Wire link(s) %s: read from the board." % ", ".join(names)
+    else:
+        read = "This step has no wire links."
 
     def quoted(items):
         return ", ".join('"%s"' % i for i in items)
@@ -79,13 +101,13 @@ trim_pieces = false          # no extra cuts: only the ones listed below
 # 3D pictures only (modules and hand wires); they have no pads
 skip = [%s]
 
-# The cuts of this design. Wire links %s-%s are read from the board.
+# The cuts of this %s. %s
 [manual]
 cuts = [%s]
 """ % (d.ROWS, d.COLS, round(ox + x, 4), round(oy + y, 4), (d.ROWS - 1) * d.PITCH,
-       quoted(skip), d.LINKS[0][0], d.LINKS[-1][0], quoted(h for h, _ in d.CUTS))
-    (PROJ / "stripforge").mkdir(exist_ok=True)
-    (PROJ / CONFIG).write_text(text, encoding="utf-8", newline="\n")
+       quoted(skip), "design" if full else "step", read, quoted(h for h, _ in cuts))
+    (PROJ / config).parent.mkdir(exist_ok=True)
+    (PROJ / config).write_text(text, encoding="utf-8", newline="\n")
 
 
 def _run(args, **extra):
@@ -101,17 +123,11 @@ def _stripforge(folder, *args):
     return _run([sys.executable, "-X", "utf8", "-B", "-c", boot, str(folder), *args])
 
 
-def build():
-    folder = plugin_dir()
-    write_config()
-    (PROJ / NETLIST).parent.mkdir(parents=True, exist_ok=True)
-    r = _run([str(KICLI), "sch", "export", "netlist", "--format", "kicadsexpr", "-o", NETLIST,
-              d.PROJECT + ".kicad_sch"])
-    if r.returncode != 0:
-        print(r.stdout, r.stderr)
-        return r.returncode
-
-    r = _stripforge(folder, "build", BOARD, "--netlist", NETLIST, "--config", CONFIG)
+def draw(folder, board, config, cuts, links):
+    """StripForge builds one board in place. Non-zero if the build fails or the result
+    does not have exactly `cuts` and `links`: StripForge must add none of its own."""
+    write_config(board, config, cuts, links)
+    r = _stripforge(folder, "build", board, "--netlist", NETLIST, "--config", config)
     summary, warnings = [], False
     for line in r.stdout.splitlines():
         warnings = line.startswith("Warnings:") or (warnings and line.startswith("  - "))
@@ -123,11 +139,36 @@ def build():
         print(r.stdout, r.stderr)
         return r.returncode
     made = re.search(r"(?m)^Cuts: (\d+) ", r.stdout)
-    if not made or int(made.group(1)) != len(d.CUTS):
-        print("FAIL: design.py has %d track cut(s), StripForge made %s. It must add none of "
-              "its own." % (len(d.CUTS), made.group(1) if made else "an unreported number"))
+    if not made or int(made.group(1)) != len(cuts):
+        print("FAIL: design.py has %d track cut(s) for %s, StripForge made %s. It must add "
+              "none of its own." % (len(cuts), board,
+                                    made.group(1) if made else "an unreported number"))
         return 1
+    path = Path(board)
+    plan = json.loads((PROJ / path.parent / "stripforge" /
+                       (path.stem + "-stripforge.links.json")).read_text(encoding="utf-8"))
+    want = sorted((link[0], *sorted(link[1:3])) for link in links)
+    got = sorted((link["ref"], *sorted((link["from"], link["to"]))) for link in plan["links"])
+    if got != want or plan["unlinkable"]:
+        print("FAIL: wire links of %s: design.py has %s, StripForge has %s (unlinkable: %s)"
+              % (board, want, got, plan["unlinkable"]))
+        return 1
+    drc_copy(PROJ / path)
+    return 0
 
+
+def drc_copy(board):
+    """The plugin's "Run DRC" takes a board without cut markers as built only if
+    stripforge/<name>-stripforge.kicad_pcb exists; its rules go beside it. No
+    .kicad_pro there: StripForge would take that folder for the project. copyfile
+    gives a new time stamp, so the copy is never older than the board."""
+    for ext in (".kicad_pcb", ".kicad_dru"):
+        shutil.copyfile(board.with_suffix(ext),
+                        board.parent / "stripforge" / (board.stem + "-stripforge" + ext))
+
+
+def check_full(folder):
+    """Both DRCs of the full board."""
     plain = plain_drc()
     r = _stripforge(folder, "drc", BOARD, "--config", CONFIG, "--kicad-cli", str(KICLI))
     (PROJ / "out" / "drc_stripforge.rpt").write_text(r.stdout, encoding="utf-8", newline="\n")
@@ -135,6 +176,31 @@ def build():
     if r.stderr.strip():
         print(r.stderr.strip())
     return r.returncode or plain
+
+
+def build():
+    folder = plugin_dir()
+    (PROJ / NETLIST).parent.mkdir(parents=True, exist_ok=True)
+    r = _run([str(KICLI), "sch", "export", "netlist", "--format", "kicadsexpr", "-o", NETLIST,
+              d.PROJECT + ".kicad_sch"])
+    if r.returncode != 0:
+        print(r.stdout, r.stderr)
+        return r.returncode
+    rc = draw(folder, BOARD, CONFIG, d.CUTS, d.LINKS)
+    if rc:
+        return rc
+    full = check_full(folder)
+
+    failed = []
+    for name, key in step_boards():
+        base = "build-steps/" + name
+        print("StripForge step", name)
+        if draw(folder, "%s/%s.kicad_pcb" % (base, name), base + "/stripforge/stripboard.toml",
+                [c for c in d.CUTS if c[1] == key], [w for w in d.LINKS if w[5] == key]):
+            failed.append(name)
+    if failed:
+        print("FAIL: StripForge build of step board(s):", ", ".join(failed))
+    return full or (1 if failed else 0)
 
 
 def _expected(violation):

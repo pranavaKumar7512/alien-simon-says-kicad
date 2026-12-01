@@ -374,12 +374,11 @@ The schematic is `alien-simon-says.kicad_sch`
 ## StripForge
 
 [StripForge](https://github.com/SomerledDesign/StripForge) is a KiCad plugin for
-stripboard, still in beta (this project is tested with version 0.3.0). Here it draws
-the **full board's** copper strips and holes, using wire links
-W1-W3 of this design. This design has no track cuts, and StripForge adds none. The boards in `build-steps/` do not
-use it; they are still drawn by this repository's own scripts.
+stripboard, still in beta (this project is tested with version 0.3.0). It builds the
+**full board** and each of the **8 step boards** in `build-steps/` (copper strips and
+holes, using wire links W1-W3 of this design). This design has no track cuts, and StripForge adds none.
 
-You need the plugin to regenerate the board or to run StripForge's checks.
+You need the plugin to regenerate the boards or to run StripForge's checks.
 
 **Install**
 
@@ -397,6 +396,13 @@ You need the plugin to regenerate the board or to run StripForge's checks.
 2. Click the **StripForge: Dialog** toolbar button, then **Run DRC**.
 3. Read the report: there should be no shorts, clearance, unconnected or parity
    problems.
+
+**Step boards:** each board in `build-steps/` has the same **Run DRC** button. Each
+build also saves a copy of that board in its folder's `stripforge/` subfolder, and the
+button checks that copy. After you edit a board by hand, the button still checks the
+last built copy, so run `scripts/gen_pcb.py` again (it overwrites hand edits). These
+copies are not in git: after a fresh clone, run `scripts/gen_pcb.py` once before using
+the button.
 
 StripForge's rules (`alien-simon-says.kicad_dru`) relax the copper-to-edge
 clearance to 0.1 mm for tracks and pads. On this board the copper at the outer
@@ -462,7 +468,7 @@ real parts. Details: [sim/SIMULATION.md](sim/SIMULATION.md).
 <summary>Regenerate after changing the design</summary>
 
 `gen_pcb.py` needs the [StripForge](#stripforge) plugin: its last step runs
-`gen_stripforge.py`, which draws the full board and checks it. To repeat only that
+`gen_stripforge.py`, which draws and checks the full board and the 8 step boards. To repeat only that
 step, run `scripts/gen_stripforge.py` with KiCad's Python.
 
 ```sh

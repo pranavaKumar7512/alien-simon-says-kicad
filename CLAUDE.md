@@ -13,10 +13,11 @@ add them back). Read `README.md`. Git repo, branch `main`, PUBLIC on GitHub
   `render.py` / `gen_docs.py` - generators. `verify_firmware.py`, `verify_build.py` -
   independent checks (must not import design.py).
 - `gen_stripforge.py` - last step of `gen_pcb.py` (also runs alone): StripForge draws the
-  full board's strips, holes and cut markers, then DRC. Needs the StripForge KiCad plugin
-  installed (tested 0.3.0). `stripforge/` holds its generated `stripboard.toml`.
-- `3d/stripboard_<step>.wrl` (step boards, old drawing method) belong to gen_pcb.py;
-  the full board's strips come from the StripForge step. Other `3d/*.wrl` belong to gen_3d.py.
+  strips, holes and cut markers (if any) of the full board and every step board, fails if it
+  adds a cut or link of its own, then DRCs the full board only. Needs the StripForge KiCad
+  plugin installed (tested 0.3.0). `stripforge/` (root and in each step folder) holds its
+  generated `stripboard.toml`.
+- `3d/*.wrl` belong to gen_3d.py.
 - `docs/` build guide + CSVs; `build-steps/` per-circuit boards; `sim/` Wokwi.
 - `out/` reports and renders; `out/work-*` scratch.
 
@@ -27,6 +28,12 @@ add them back). Read `README.md`. Git repo, branch `main`, PUBLIC on GitHub
 - Never print `WOKWI_CLI_TOKEN`. No power-up approval exists.
 
 ## Lab notes - what not to do
+- A step board needs a pin on both strips of each of its links, or StripForge calls the
+  link "not needed": `gen_pcb.py` keeps the J1 pad soldered in an earlier step. Don't use
+  `place_links = false` (empty link lists) or `[manual] links` (duplicate W refs).
+- The plugin's "Run DRC" only sees a cut-free board through the copy
+  `stripforge/<name>-stripforge.kicad_pcb` (`drc_copy`). Don't add a `.kicad_pro` there.
+- With no track cuts the StripForge button treats a board as unbuilt: a CLI DRC pass does not prove the button works.
 - Don't design a board before asking the board's size AND copper pattern: a custom
   250 x 172 PCB was started, then thrown away.
 - Don't use stock `Module:Arduino_UNO_R3` as a top-side shield pattern: mirrored.

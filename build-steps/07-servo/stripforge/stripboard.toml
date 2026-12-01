@@ -1,0 +1,16 @@
+# StripForge settings. Written by scripts/gen_stripforge.py: edit design.py instead.
+rows = 36                    # strips A..AJ
+cols = 60                    # holes along each strip
+origin_mm = [115.07, 140.55]   # centre of hole A1
+strip_width_mm = 1.8         # matches StripForge's DRC rules
+max_link_mm = 88.9           # a link may span all the strips
+output = "in_place"
+backup_policy = "retention"
+backup_keep = 3
+trim_pieces = false          # no extra cuts: only the ones listed below
+# 3D pictures only (modules and hand wires); they have no pads
+skip = ["MOD_A1", "MOD_M1", "WIRES"]
+
+# The cuts of this step. This step has no wire links.
+[manual]
+cuts = []

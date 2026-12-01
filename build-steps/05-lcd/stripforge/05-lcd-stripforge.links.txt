@@ -1,0 +1,6 @@
+Links: 1 proposed for 1 needed; lengths pad-to-pad in inches (0.1" a pitch)
+  W2    A59 -> AJ59 (3.5")   alien:Link_W2            +5V  (yours, kept)
+Link cut list (pad-to-pad): 1 length(s), 1 link(s)
+   Length  Qty  Links
+     3.5"    1  W2
+  Note: Lengths are the pad-to-pad span only. Remember to add wire for both legs: through the board, plus the bend and the solder or clinch (roughly 0.1" to 0.2" a leg).

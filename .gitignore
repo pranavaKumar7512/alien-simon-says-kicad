@@ -24,14 +24,19 @@ sim/shots/*.out
 wokwi/build/
 
 # StripForge: keep only the generated settings and link list. Its logs, backup folders
-# and build sheets hold timestamps or local paths.
+# and build sheets hold timestamps or local paths. The *-stripforge.kicad_pcb/.kicad_dru
+# copies for the plugin's "Run DRC" button are rebuilt by gen_pcb.py.
 stripforge/*
 !stripforge/stripboard.toml
 !stripforge/*-stripforge.links.csv
 !stripforge/*-stripforge.links.json
 !stripforge/*-stripforge.links.txt
 *-stripforge.log
-# StripForge folders left by opening a step board in KiCad
-build-steps/**/stripforge/
+# StripForge folders of the step boards: keep the same generated files as above
+build-steps/*/stripforge/*
+!build-steps/*/stripforge/stripboard.toml
+!build-steps/*/stripforge/*-stripforge.links.csv
+!build-steps/*/stripforge/*-stripforge.links.json
+!build-steps/*/stripforge/*-stripforge.links.txt
 .history/
 fp-info-cache

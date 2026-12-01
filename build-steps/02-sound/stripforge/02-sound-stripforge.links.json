@@ -1,0 +1,49 @@
+{
+  "board": "02-sound.kicad_pcb",
+  "links": [
+    {
+      "ref": "W1",
+      "net": "+5V",
+      "from": "A24",
+      "to": "M24",
+      "col": 23,
+      "row_a": 0,
+      "col_b": 23,
+      "row_b": 12,
+      "kind": "vertical",
+      "rotation": 0.0,
+      "bus": "",
+      "locked": "board",
+      "yours": true,
+      "yours_why": "added",
+      "pitches": 12,
+      "length_mm": 30.48,
+      "length_in": 1.2,
+      "footprint": "alien:Link_W1"
+    },
+    {
+      "ref": "W3",
+      "net": "GND_LOGIC",
+      "from": "S26",
+      "to": "AI26",
+      "col": 25,
+      "row_a": 18,
+      "col_b": 25,
+      "row_b": 34,
+      "kind": "vertical",
+      "rotation": 0.0,
+      "bus": "",
+      "locked": "board",
+      "yours": true,
+      "yours_why": "added",
+      "pitches": 16,
+      "length_mm": 40.64,
+      "length_in": 1.6,
+      "footprint": "alien:Link_W3"
+    }
+  ],
+  "links_needed": 2,
+  "unlinkable": [],
+  "cut_moves": [],
+  "yours_record": 1
+}

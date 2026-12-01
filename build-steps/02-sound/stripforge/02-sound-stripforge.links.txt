@@ -1,0 +1,8 @@
+Links: 2 proposed for 2 needed; lengths pad-to-pad in inches (0.1" a pitch)
+  W1    A24 -> M24  (1.2")   alien:Link_W1            +5V  (yours, kept)
+  W3    S26 -> AI26 (1.6")   alien:Link_W3            GND_LOGIC  (yours, kept)
+Link cut list (pad-to-pad): 2 length(s), 2 link(s)
+   Length  Qty  Links
+     1.2"    1  W1
+     1.6"    1  W3
+  Note: Lengths are the pad-to-pad span only. Remember to add wire for both legs: through the board, plus the bend and the solder or clinch (roughly 0.1" to 0.2" a leg).

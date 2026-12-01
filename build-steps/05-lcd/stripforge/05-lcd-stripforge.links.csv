@@ -1,0 +1,2 @@
+ref,net,from,to,pitches,length_mm,footprint,kind,rotation,bus
+W2,+5V,A59,AJ59,35,88.9,alien:Link_W2,vertical,0.0,

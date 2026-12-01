@@ -1,15 +1,14 @@
-"""Stripboard PCB (full build + one board per section), step-board 3D strip
-overlays, project files and the DRC reports. Everything is derived from design.py.
+"""Stripboard PCB (full build + one board per section), project files and the
+DRC reports. Everything is derived from design.py.
 
 One command, from anywhere:
   "C:/Program Files/KiCad/10.0/bin/python.exe" scripts/gen_pcb.py
-The full board's strips, holes and cut markers are drawn by the StripForge KiCad
-plugin (gen_stripforge.py), which must be installed. Exit code is non-zero if
-StripForge's build or either DRC (with schematic parity) fails.
+Every board's strips, holes and cut markers are drawn by the StripForge KiCad
+plugin (gen_stripforge.py), which must be installed. Exit code is non-zero if a
+StripForge build or either DRC (with schematic parity) of the full board fails.
 """
 
 import json
-import math
 import os
 import re
 import subprocess
@@ -29,8 +28,7 @@ PROJ = fpl.PROJ
 KICLI = os.path.join(os.path.dirname(sys.executable), "kicad-cli.exe")
 SCH = os.path.join(PROJ, d.PROJECT + ".kicad_sch")
 WORK = os.path.join(PROJ, "out", "work-layout")
-LINK_TRACK, LINK_OFFSET = 0.25, d.PITCH / 2
-COPPER_Z = -d.BOARD_THICKNESS - 0.07    # strip overlay, just under the board
+LINK_TRACK = 0.25                       # default track width in the project files
 TAN_MASK, TAN_CORE = "#BD8A48F0", "#9C7038FF"
 
 # Rules that mean nothing on a hand-wired stripboard (reported to the user).
@@ -155,86 +153,6 @@ class Copper:
                      if find(i) in group_net}
 
 
-def vrml_shape(color, spec, faces, points):
-    return ("Shape { appearance Appearance { material Material { diffuseColor %s "
-            "specularColor %s shininess 0.4 ambientIntensity 0.5 } }\n"
-            " geometry IndexedFaceSet { solid FALSE coord Coordinate { point [\n%s\n ] }\n"
-            " coordIndex [\n%s\n ] } }\n" % (color, spec, ",\n".join(points), ",\n".join(faces)))
-
-
-class Flat:
-    """Flat quads facing down, world mm in, VRML units (2.54 mm, y up) out."""
-
-    def __init__(self):
-        self.points, self.index, self.faces = [], {}, []
-
-    def vertex(self, x, y, z):
-        key = "%.4f %.4f %.4f" % (x / 2.54, -y / 2.54, z / 2.54)
-        if key not in self.index:
-            self.index[key] = len(self.points)
-            self.points.append(key)
-        return self.index[key]
-
-    def poly(self, pts, z):
-        self.faces.append(", ".join(str(self.vertex(x, y, z)) for x, y in pts) + ", -1")
-
-    def ring(self, cx, cy, hx, hy, radius, z, n=16):
-        """Rectangle (half sizes hx, hy) with a round hole in the middle."""
-        corner = math.atan2(hy, hx)
-        angles = sorted([2 * math.pi * i / n for i in range(n)]
-                        + [corner, math.pi - corner, math.pi + corner, 2 * math.pi - corner])
-        inner, outer = [], []
-        for a in angles:
-            c, s = math.cos(a), math.sin(a)
-            t = min(hx / abs(c) if abs(c) > 1e-9 else 1e9,
-                    hy / abs(s) if abs(s) > 1e-9 else 1e9)
-            inner.append((cx + radius * c, cy + radius * s))
-            outer.append((cx + t * c, cy + t * s))
-        for i in range(len(angles)):
-            j = (i + 1) % len(angles)
-            self.poly([inner[i], outer[i], outer[j], inner[j]], z)
-
-
-def write_stripboard_wrl(name, copper, used):
-    """Underside of the stripboard: copper strips, cut markers, a dark plug in
-    every empty hole (so holes read clearly from both faces) and a tinned solder
-    dot on every used hole."""
-    strip, mark, empty, solder = Flat(), Flat(), Flat(), Flat()
-    for r in range(d.ROWS):
-        for c in range(1, d.COLS + 1):
-            x, y = d.hole_xy((c, r))
-            flat, radius = (solder, 0.95) if (c, r) in used else (empty, 0.6)
-            disc = [(x + radius * math.cos(a * math.pi / 8),
-                     y + radius * math.sin(a * math.pi / 8)) for a in range(16)]
-            flat.poly(disc, COPPER_Z - 0.02)
-            if flat is empty:               # dark when seen from the top too
-                flat.poly(disc[::-1], COPPER_Z)
-    for r, a, b in copper.segments:
-        for c in range(a, b + 1):
-            x, y = d.hole_xy((c, r))
-            strip.ring(x, y, d.PITCH / 2, d.STRIP_WIDTH / 2, 0.58, COPPER_Z)
-    for c, r in sorted(copper.cuts):
-        x, y = d.hole_xy((c, r))
-        mark.ring(x, y, 1.15, 1.15, 0.62, COPPER_Z - 0.03)
-        for sx in (-1, 1):                  # diagonal cross over the marker
-            mark.poly([(x + sx * 1.9 - 0.2, y - 1.9), (x + sx * 1.9 + 0.2, y - 1.9),
-                       (x + sx * 0.9 + 0.2, y - 0.9), (x + sx * 0.9 - 0.2, y - 0.9)],
-                      COPPER_Z - 0.04)
-            mark.poly([(x + sx * 0.9 - 0.2, y + 0.9), (x + sx * 0.9 + 0.2, y + 0.9),
-                       (x + sx * 1.9 + 0.2, y + 1.9), (x + sx * 1.9 - 0.2, y + 1.9)],
-                      COPPER_Z - 0.04)
-    text = "#VRML V2.0 utf8\n" + vrml_shape("0.76 0.36 0.13", "0.45 0.3 0.18",
-                                            strip.faces, strip.points)
-    text += vrml_shape("0.13 0.08 0.05", "0 0 0", empty.faces, empty.points)
-    if solder.faces:
-        text += vrml_shape("0.78 0.8 0.82", "0.7 0.7 0.7", solder.faces, solder.points)
-    if mark.faces:
-        text += vrml_shape("0.9 0.02 0.02", "0.2 0.05 0.05", mark.faces, mark.points)
-    os.makedirs(os.path.join(PROJ, "3d"), exist_ok=True)
-    with open(os.path.join(PROJ, "3d", name), "w", newline="\n") as f:
-        f.write(text)
-
-
 # --------------------------------------------------------------------------
 # board
 # --------------------------------------------------------------------------
@@ -274,16 +192,6 @@ def coordinates(board):
             text(board, letters, d.BOARD_W - 2.0, y, layer)
 
 
-def track(board, a, b, layer, width, net):
-    t = pcbnew.PCB_TRACK(board)
-    t.SetStart(page(*a))
-    t.SetEnd(page(*b))
-    t.SetLayer(layer)
-    t.SetWidth(mm(width))
-    t.SetNet(net)
-    board.Add(t)
-
-
 def place(board, name, ref, value, x, y, rot=0):
     fp = pcbnew.FootprintLoad(fpl.LIB, name)
     assert fp is not None, "missing footprint " + name
@@ -317,7 +225,6 @@ def build_board(path, parts, cuts, modules, overlay, suffix, nets, desc, title,
         line(board, a, b, pcbnew.Edge_Cuts)
     coordinates(board)
 
-    taken = set()
     for p in parts:
         ox, oy = d.hole_xy(fpl.origin_hole(d.parts_by_ref()[p["ref"]]))
         fp = place(board, fpl.short_name(p["footprint"]), p["ref"], p["value"], ox, oy)
@@ -337,50 +244,12 @@ def build_board(path, parts, cuts, modules, overlay, suffix, nets, desc, title,
                 continue
             if (p["ref"], pin) in nets:
                 pad.SetNet(net(nets[(p["ref"], pin)]))
-        for pin, holes in p["holes"].items():
-            if keep is None or pin in keep:
-                taken.update(holes)
 
-    # The full board's holes, strips and cut markers are drawn afterwards by
-    # StripForge (gen_stripforge.py). The step boards are drawn here.
-    full = suffix == "all"
-    if not full:
-        # every other hole of the 60 x 36 grid
-        grid_name = "Grid_" + suffix
-        pcbnew.KIID.SeedGenerator(sum(map(ord, suffix)) + 5000)
-        grid = fpl.new_footprint(board, grid_name, "Stripboard holes and copper strips",
-                                 "stripboard_%s.wrl" % suffix, True)
-        grid_nets = []
-        for r in range(d.ROWS):
-            for c in range(1, d.COLS + 1):
-                if (c, r) in taken:
-                    continue
-                seg = copper.seg_of.get((c, r))
-                live = seg in copper.nets
-                x, y = d.hole_xy((c, r))
-                fpl.add_pad(grid, d.hole_name((c, r)), x, y,
-                            "strip" if live else "hole")
-                if live:
-                    grid_nets.append((d.hole_name((c, r)), copper.nets[seg]))
-        fpl.save(grid)
-        grid = place(board, grid_name, "GRID", grid_name, 0, 0)
-        by_name = dict(grid_nets)
-        for pad in grid.Pads():
-            if pad.GetNumber() in by_name:
-                pad.SetNet(net(by_name[pad.GetNumber()]))
-        write_stripboard_wrl("stripboard_%s.wrl" % suffix, copper, taken)
-
-    # copper strips (underside) and the mask openings that make them visible;
-    # the full board gets an opening on every piece, used or not
-    if full:                            # step boards keep their earlier IDs
-        pcbnew.KIID.SeedGenerator(sum(map(ord, suffix)) + 9000)
-    for i, (r, a, b) in enumerate(copper.segments):
-        if not full:
-            if i not in copper.nets:
-                continue
-            for c in range(a, b):
-                track(board, d.hole_xy((c, r)), d.hole_xy((c + 1, r)), pcbnew.B_Cu,
-                      d.STRIP_WIDTH, net(copper.nets[i]))
+    # Holes, strips (B.Cu) and cut markers are drawn afterwards by StripForge
+    # (gen_stripforge.py), which accepts no other copper tracks. Here only the
+    # mask openings that make the copper visible: one per piece, used or not.
+    pcbnew.KIID.SeedGenerator(sum(map(ord, suffix)) + 9000)
+    for r, a, b in copper.segments:
         (x1, y), (x2, _) = d.hole_xy((a, r)), d.hole_xy((b, r))
         s = pcbnew.PCB_SHAPE(board)
         s.SetShape(pcbnew.SHAPE_T_RECT)
@@ -390,17 +259,6 @@ def build_board(path, parts, cuts, modules, overlay, suffix, nets, desc, title,
         s.SetFilled(True)
         s.SetWidth(0)
         board.Add(s)
-
-    # step boards only: wire links also drawn as a component-side track (on the
-    # full board the link footprint itself joins its two pads)
-    for p in parts:
-        if full or p["symbol"] != "alien:Wire_Link":
-            continue
-        (x, y1), (_, y2) = d.hole_xy(p["holes"]["1"][0]), d.hole_xy(p["holes"]["2"][0])
-        mid = x + LINK_OFFSET if p["holes"]["1"][0][0] < d.COLS else x - LINK_OFFSET
-        path_ = [(x, y1), (mid, y1 + LINK_OFFSET), (mid, y2 - LINK_OFFSET), (x, y2)]
-        for a, b in zip(path_, path_[1:]):
-            track(board, a, b, pcbnew.F_Cu, LINK_TRACK, net(nets[(p["ref"], "1")]))
 
     mods = d.modules_by_ref()
     for ref in modules:
@@ -477,11 +335,6 @@ def write_project(pcb_path):
         f.write("\n")
 
 
-def step_boards():
-    """[(folder name, section key)] in build order."""
-    return [("%02d-%s" % (i + 1, s[0]), s[0]) for i, s in enumerate(d.SECTIONS)]
-
-
 def main():
     gen_stripforge.plugin_dir()     # stop before writing anything if it is missing
     fpl.build()
@@ -497,13 +350,22 @@ def main():
     print("full board:", len(board.GetFootprints()), "footprints,",
           len(board.GetTracks()), "tracks")
 
-    for folder, key in step_boards():
+    for folder, key in gen_stripforge.step_boards():
         out = os.path.join(PROJ, "build-steps", folder)
         os.makedirs(out, exist_ok=True)
         wires = [w for w in d.WIRES if w[5] == key]
         land = {}
         for w in wires:
             land.setdefault(w[2], set()).add(w[3])
+        # a link's strip may get its net from a Uno wire soldered in an earlier
+        # step: keep that J1 landing pad, or StripForge drops the link
+        j1 = d.parts_by_ref()["J1"]
+        for _, a, b, net, _, section in d.LINKS:
+            if section == key:
+                rows = {d.hole(a)[1], d.hole(b)[1]}
+                for pin, holes in j1["holes"].items():
+                    if j1["pins"][pin] == net and holes[0][1] in rows:
+                        land.setdefault("J1", set()).add(pin)
         parts = [p for p in on_board if p["section"] == key and p["ref"] != "J1"
                  or p["ref"] in land]
 

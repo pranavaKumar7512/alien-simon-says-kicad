@@ -1,0 +1,29 @@
+{
+  "board": "05-lcd.kicad_pcb",
+  "links": [
+    {
+      "ref": "W2",
+      "net": "+5V",
+      "from": "A59",
+      "to": "AJ59",
+      "col": 58,
+      "row_a": 0,
+      "col_b": 58,
+      "row_b": 35,
+      "kind": "vertical",
+      "rotation": 0.0,
+      "bus": "",
+      "locked": "board",
+      "yours": true,
+      "yours_why": "added",
+      "pitches": 35,
+      "length_mm": 88.9,
+      "length_in": 3.5,
+      "footprint": "alien:Link_W2"
+    }
+  ],
+  "links_needed": 1,
+  "unlinkable": [],
+  "cut_moves": [],
+  "yours_record": 1
+}

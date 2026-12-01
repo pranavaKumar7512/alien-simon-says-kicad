@@ -1,7 +1,6 @@
 """Footprint library lib/alien.pretty + fp-lib-table, all derived from design.py.
 
-Used by gen_pcb.py (which also writes the Grid_* footprints); running this
-file does the same full generation:
+Used by gen_pcb.py; running this file does the same full generation:
   "C:/Program Files/KiCad/10.0/bin/python.exe" scripts/gen_footprints.py
 """
 

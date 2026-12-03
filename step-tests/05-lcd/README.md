@@ -64,7 +64,11 @@ A screenshot of the LCD text was not taken: the Wokwi free-plan CI quota ran out
 run. The text on the chip has not been seen in the simulation. The serial verdict proves that
 every LCD transfer was acknowledged, not what the glyphs look like.
 
+A person must observe the actual LCD text; acknowledgements alone do not verify it.
+
 ## Run on the bench
+
+The USB-only instructions immediately below apply to the step-only bench. On a populated bench with loads, use the isolation procedure below for upload, then run from the supply only after the applicable gates and meter checks.
 
 This step needs **USB only. Never connect USB and the 5 V supply at the same time**; keep the
 supply unplugged (the barrel-jack wire at PS1 stays unplugged).
@@ -84,13 +88,15 @@ supply unplugged (the barrel-jack wire at PS1 stays unplugged).
    at its pins) and contrast, then meter the holes listed in `docs/BUILD_GUIDE.md` step 5.
 
 On boot the sketch drives D5 and A2 LOW, clears the four strips and leaves the servo unattached,
-so it is safe to rerun on a later bench; D9 and D10 are never used.
+D9 and D10 are never used. A populated bench requires the isolation procedure below.
 
-**Rerunning on a bench that is built through step 6 or later:** the Uno +5V wire (`A2`) and every
-load share one strip row, so USB would power the strips, and later the servo and motor. Do not
-do that. Use the supply procedure in the step 06 test's README (remove the `A2` wire for the
-USB upload, unplug USB, reseat the wire, then supply power after the gates) and read the D13
-code and the LCD.
+For USB upload on a populated bench with loads:
+
+1. Unplug the 5 V supply and unplug USB.
+2. Disconnect the 5V jumper and every peripheral signal jumper **at the Uno header**. The 5V jumper is on the Uno pin labelled **5V**, not analog pin A2 and not board hole A2, which is soldered.
+3. Connect USB and upload, then unplug USB. The uploaded sketch starts running on USB, so keep the peripheral signals disconnected throughout.
+4. With everything unpowered, refit the jumpers and check their labels. USB and the 5 V supply are never connected together.
+
 
 ## Safety
 

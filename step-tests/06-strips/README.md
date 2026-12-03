@@ -62,16 +62,14 @@ the Uno 5V wire (`A2`) and the strip +5V (`A9`, `A19`, `A37`, `A47`) share strip
 wire in place, USB would power the strips, and an upload would back-feed that row. So use the
 procedure below. USB and the 5 V supply must NEVER be connected at the same time.
 
-1. Supply unplugged. USB unplugged.
-2. Remove the Uno 5V wire from `A2` (the strips and LCD then have no power from USB).
-3. Connect USB, upload `step_06_strips` (Arduino IDE, or
-   `arduino-cli compile --fqbn arduino:avr:uno` and `arduino-cli upload`). Serial Monitor is optional.
-4. Unplug USB.
-5. Reseat the Uno 5V wire at `A2`.
-6. Meter check before the supply touches the bench: measure the supply's output alone, +5 V
-   against its GND. Then check the bench: no short between +5V and GND on row A and row C.
-   Then follow the game repository's power gates (README in the game repo).
-7. Connect the 5 V supply. Watch the Uno's D13 LED and the LCD row 1 (step 05 LCD, display only).
+For USB upload on a populated bench with loads:
+
+1. Unplug the 5 V supply and unplug USB.
+2. Disconnect the 5V jumper and every peripheral signal jumper **at the Uno header**. The 5V jumper is on the Uno pin labelled **5V**, not analog pin A2 and not board hole A2, which is soldered.
+3. Connect USB and upload, then unplug USB. The uploaded sketch starts running on USB, so keep the peripheral signals disconnected throughout.
+4. With everything unpowered, refit the jumpers and check their labels. USB and the 5 V supply are never connected together.
+
+After refitting, meter the supply output alone for polarity and voltage, check the bench for shorts between +5 V and GND on row A and row C, meter +5 V against both grounds, and follow the game repository power gates before connecting the supply. Observe the strips and their colours: PASS cannot sense their output.
 
 Expected result, with the supply connected:
 
@@ -90,7 +88,7 @@ Each strip's colour is judged by eye: the strip you light must match its label, 
 yellow strip must show amber, not white or green. The four strips must each light six pixels.
 If an LCD is not fitted, the LCD rows stay blank and the D13 code is the only result.
 
-Serial Monitor at 9600 baud (USB only, not during supply use): `READY step_06_strips`, then
+With all peripheral signals disconnected during USB programming, Serial Monitor at 9600 baud (not during supply use) reports only the sketch sequence, not physical strip output: `READY step_06_strips`, then
 `STATE strips wait`, then `STATE strip red lit` / `red dark`, and so on, then
 `PASS strips R=1 G=1 B=1 Y=1` repeating.
 

@@ -1,4 +1,4 @@
-name: "Step 08 motor: meter, wire taps (M1A and M1B), bursts, loaded burst"
+name: "Step 08 disconnected motor outputs: meter, wire taps, forward and reverse bursts"
 version: 1
 author: "Alien Simon Says"
 # The sketch waits for GO at every stage (serial 'g' here; the red play button on the bench)
@@ -22,10 +22,4 @@ steps:
   - wait-serial: "WAIT_GO n=4"
   - write-serial: "g"
   - wait-serial: "BURST_REV_END"
-  - wait-serial: "WAIT_GO n=5"
-  - write-serial: "g"
-  - wait-serial: "BURST_FWD_END"
-  - wait-serial: "WAIT_GO n=6"
-  - write-serial: "g"
-  - wait-serial: "BURST_FWD_END"
-  - wait-serial: "PASS motor"
+  - wait-serial: "PASS motor stages=4"

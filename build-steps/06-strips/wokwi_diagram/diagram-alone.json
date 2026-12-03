@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "editor": "wokwi",
+  "author": "Alien Simon Says",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 990,
+      "left": 401,
+      "rotate": 45,
+      "attrs": {}
+    },
+    {
+      "type": "chip-barrel-jack-breakout",
+      "id": "barrel-jack-breakout",
+      "top": 105,
+      "left": 930,
+      "rotate": 45,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led-strip",
+      "id": "neopixel-red",
+      "top": 420,
+      "left": 1560,
+      "rotate": 225,
+      "attrs": {
+        "pixels": "6",
+        "pixelSize": "2020"
+      }
+    },
+    {
+      "type": "wokwi-led-strip",
+      "id": "neopixel-green",
+      "top": 420,
+      "left": 1760,
+      "rotate": 225,
+      "attrs": {
+        "pixels": "6",
+        "pixelSize": "2020"
+      }
+    },
+    {
+      "type": "wokwi-led-strip",
+      "id": "neopixel-blue",
+      "top": 620,
+      "left": 1560,
+      "rotate": 225,
+      "attrs": {
+        "pixels": "6",
+        "pixelSize": "2020"
+      }
+    },
+    {
+      "type": "wokwi-led-strip",
+      "id": "neopixel-yellow",
+      "top": 620,
+      "left": 1760,
+      "rotate": 225,
+      "attrs": {
+        "pixels": "6",
+        "pixelSize": "2020"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "uno:5V",
+      "barrel-jack-breakout:5V",
+      "#FF0000",
+      []
+    ],
+    [
+      "uno:5V",
+      "neopixel-red:VDD",
+      "#FF0000",
+      []
+    ],
+    [
+      "uno:5V",
+      "neopixel-green:VDD",
+      "#FFA500",
+      []
+    ],
+    [
+      "uno:5V",
+      "neopixel-blue:VDD",
+      "#FFA500",
+      []
+    ],
+    [
+      "uno:5V",
+      "neopixel-yellow:VDD",
+      "#FF0000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "uno:GND.2",
+      "#000000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "barrel-jack-breakout:GND",
+      "#C4A484",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "neopixel-red:VSS",
+      "#FFFFFF",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "neopixel-green:VSS",
+      "#808080",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "neopixel-blue:VSS",
+      "#A52A2A",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "neopixel-yellow:VSS",
+      "#800080",
+      []
+    ],
+    [
+      "uno:2",
+      "neopixel-red:DIN",
+      "#FFFF00",
+      []
+    ],
+    [
+      "uno:3",
+      "neopixel-yellow:DIN",
+      "#FFFF00",
+      []
+    ],
+    [
+      "uno:4",
+      "neopixel-blue:DIN",
+      "#FFFF00",
+      []
+    ],
+    [
+      "uno:12",
+      "neopixel-green:DIN",
+      "#FFFF00",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

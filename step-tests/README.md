@@ -4,8 +4,7 @@ One folder per build step (names as in `build-steps/`): a test sketch, a Wokwi s
 two generated diagrams, so each step can be simulated and then tested on the bench while
 building. Every step has a sketch, scenario, README and the generated files. Current results, with what
 is unproven for each step, are in [STATUS.md](STATUS.md): the wiring and KiCad pad-net checks pass
-all 16 step/diagram combinations; steps 01-05 are simulated and pass, while steps 06-08 compile
-but were not simulated (Wokwi free-plan quota used up).
+all 16 step/diagram combinations; steps 02 and 03 have changed since their previous simulations; steps 06-08 were not simulated.
 
 - `diagram.json` ("upto"): build steps 1..N, the bench after step N.
 - `diagram-alone.json` ("alone"): the power step plus step N only. Every step needs step 01
@@ -34,3 +33,10 @@ geometry or establish copper continuity, soldering or behaviour.
 Safety rules for every step: USB and the 5 V supply are never connected together; strips,
 servo and motor never run from USB; a step that needs the supply reports on D13 (and from
 step 05 on the LCD), not the Serial Monitor. Passing a test is not approval to power up.
+
+For USB upload on a populated bench with loads:
+
+1. Unplug the 5 V supply and unplug USB.
+2. Disconnect the 5V jumper and every peripheral signal jumper **at the Uno header**. The 5V jumper is on the Uno pin labelled **5V**, not analog pin A2 and not board hole A2, which is soldered.
+3. Connect USB and upload, then unplug USB. The uploaded sketch starts running on USB, so keep the peripheral signals disconnected throughout.
+4. With everything unpowered, refit the jumpers and check their labels. USB and the 5 V supply are never connected together.

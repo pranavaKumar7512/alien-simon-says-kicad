@@ -1,38 +1,20 @@
-// Step 08 (motor) bench test: the MAKER MDD3A driver (inputs D5 = M1A, A2 = M1B) and the
-// FIT0458 motor. Runs in six numbered stages; each stage waits for a GO (red play button,
-// or a serial 'g' for the simulator) and nothing moves before that.
-//
-// WHAT IT TESTS: the sequence of the game's motor gates (see ../../alien-simon-says
-// README "Motor gates" and motor_drive_config.h), with bench limits:
-//   1 METER      both inputs LOW, motor disconnected: meter M1A/M1B to GND.
-//   2 WIRE TAP   motor disconnected: D5 HIGH (A2 LOW) for 300 ms, then A2 HIGH (D5 LOW)
-//                for 300 ms. Each tap is a steady level so the simulator can read it.
-//   3 BURST FWD  motor disconnected: forward burst on D5 (analogWrite, duty <= 51, 500 ms).
-//   4 BURST REV  motor disconnected: reverse burst on A2 (software PWM, duty <= 51, 500 ms).
-//   5 UNLOADED   motor connected, no load: forward burst, 500 ms, duty <= 51.
-//   6 LOADED     motor connected, with the load attached: same forward burst, 500 ms.
-// A 'PASS motor' line means the stages ran in order. It does NOT show that the motor turned:
-// the sketch has no sensor for that. Watch the motor yourself (README).
-//
-// PINS (from the game firmware): M1A D5, M1B A2, play button 1 D6 (step 03), status LED D13,
-// strips D2/D12/D4/D3 (cleared), LCD on I2C A4/A5 at 0x3E (step 05; not a verdict input).
-// Timer1 belongs to the servo: no analogWrite on D9/D10, no Servo library.
-//
-// HOW TO READ THE RESULT
-//   Serial Monitor, 9600 baud: "WAIT_GO n=k ..." every 250 ms while a stage waits; during a
-//   stage, marker lines (TAP_M1A_HIGH, TAP_M1B_HIGH, BURST_FWD, BURST_REV) and then the
-//   next WAIT_GO. After the last stage: "PASS motor ..." repeated.
-//   D13: slow blink (1 s) = waiting for GO; solid = a drive stage is running;
-//   fast blink (100 ms) = all stages done. The sketch has no FAIL code for the motor.
-//   LCD (step 05 part): row 0 "STEP 08 MOTOR", row 1 the stage.
-//
-// SAFETY (see README.md in this folder):
-//   - Never power the strips, servo or motor from USB. USB and the 5 V supply must NEVER
-//     be connected at once. The motor needs the external supply (README procedure).
-//   - Startup: D5 and A2 driven LOW, strips cleared, no motion before GO.
-//   - Bench limits: duty <= 51 of 255 (20 %), each burst <= 1000 ms, both inputs LOW
-//     after every stage. The WIRE TAP holds a full-level input for 300 ms with the motor
-//     disconnected: this is a wiring check, not a drive, and is the only full-level output.
+// Step 08 tests the MAKER MDD3A (D5 = M1A, A2 = M1B) and FIT0458 motor.
+// SW1 from step 03 advances one stage per press. The default build requires
+// the motor unplugged throughout: METER, WIRE TAP, BURST FWD, BURST REV.
+// Build with MOTOR_CONNECTED=1 before attaching the motor. That build only
+// runs one limited forward burst per boot. Test unloaded, then remove power
+// before fitting the load and repeat. See the README for upload isolation.
+// D13 blinks slowly while waiting, stays on during drive, and blinks fast
+// when done. PASS records the sequence only; observe the outputs and shaft.
+// Never connect USB and the 5 V supply together. Never power the strips,
+// servo or motor from USB. Keep all peripheral signals disconnected on USB.
+// PWM is limited to 51/255 for 500 ms (hard cap 1000 ms). Both inputs
+// return LOW after each stage. The disconnected taps alone hold full level.
+#ifndef MOTOR_CONNECTED
+#define MOTOR_CONNECTED 0
+#endif
+static_assert(MOTOR_CONNECTED == 0 || MOTOR_CONNECTED == 1, "MOTOR_CONNECTED must be 0 or 1");
+
 #include <stdio.h>
 #include <Wire.h>
 #include <Adafruit_NeoPixel.h>
@@ -46,34 +28,26 @@ static const uint8_t STRIP_PIXELS = 6;
 static const uint8_t LCD_ADDRESS = 0x3E;
 static const uint8_t LCD_COLUMNS = 16;
 
-// Bench limits (howto.md). Deliberately below the game's values in game_settings.h.
+// Bench PWM limits.
 static const uint8_t DUTY_MAX = 51;            // 20 % of the 255 analogWrite range
 static const uint16_t BURST_MS = 500;          // one burst
 static const uint16_t BURST_CAP_MS = 1000;     // hard cap, never exceeded
-static const uint16_t TAP_MS = 300;            // wiring tap (full level, motor disconnected)
 static const uint16_t RAMP_UP_MS = 150;
 static const uint16_t RAMP_DOWN_MS = 100;
-static const uint16_t REVERSE_PERIOD_US = 10000;  // software PWM period on A2 (100 Hz)
+static const uint16_t REVERSE_PERIOD_US = 10000;  // 100 Hz software PWM on A2
 static const uint16_t DEBOUNCE_MS = 25;
 static const uint16_t REPORT_MS = 250;
-#if BURST_MS > BURST_CAP_MS
-#error "BURST_MS must not exceed BURST_CAP_MS"
-#endif
-#if RAMP_UP_MS + RAMP_DOWN_MS > BURST_MS
-#error "ramps must fit inside one burst"
+static_assert(BURST_MS <= BURST_CAP_MS, "BURST_MS must not exceed BURST_CAP_MS");
+static_assert(uint32_t(RAMP_UP_MS) + RAMP_DOWN_MS <= BURST_MS, "ramps must fit inside one burst");
+
+#if MOTOR_CONNECTED
+enum Stage : uint8_t { STAGE_FWD = 1, STAGE_DONE };
+#else
+static const uint16_t TAP_MS = 300;
+enum Stage : uint8_t { STAGE_METER = 1, STAGE_TAP, STAGE_FWD, STAGE_REV, STAGE_DONE };
 #endif
 
-enum Stage : uint8_t {
-  STAGE_METER = 1,
-  STAGE_TAP = 2,
-  STAGE_FWD = 3,
-  STAGE_REV = 4,
-  STAGE_UNLOADED = 5,
-  STAGE_LOADED = 6,
-  STAGE_DONE = 7
-};
-
-static uint8_t stage = STAGE_METER;
+static uint8_t stage = 1;
 static uint32_t lastReport = 0;
 static uint16_t nackCount = 0;
 static bool buttonRaw = false;
@@ -82,18 +56,20 @@ static uint32_t buttonChangedAt = 0;
 
 static const char *stageName(uint8_t s) {
   switch (s) {
+#if MOTOR_CONNECTED
+    case STAGE_FWD: return "1 MOTOR FWD";
+#else
     case STAGE_METER: return "1 METER";
     case STAGE_TAP: return "2 WIRE TAP";
     case STAGE_FWD: return "3 BURST FWD";
     case STAGE_REV: return "4 BURST REV";
-    case STAGE_UNLOADED: return "5 UNLOADED";
-    case STAGE_LOADED: return "6 LOADED";
+#endif
     default: return "DONE";
   }
 }
 
 static void quietOutputs() {
-  // Motor driver inputs have no pull-downs: hold them LOW before anything else.
+  // Drive the inputs LOW as soon as setup starts. Reset bias is a bench check.
   pinMode(M1A_PIN, OUTPUT);
   digitalWrite(M1A_PIN, LOW);
   pinMode(M1B_PIN, OUTPUT);
@@ -180,12 +156,14 @@ static bool buttonPressedOnce() {
   return false;
 }
 
-// GO: a debounced red button press, or a serial 'g' (used by the simulator).
+// Only the disconnected-output scenario uses serial GO.
 static bool goRequested() {
   bool go = buttonPressedOnce();
+#if !MOTOR_CONNECTED
   while (Serial.available()) {
     if (Serial.read() == 'g') go = true;
   }
+#endif
   return go;
 }
 
@@ -235,6 +213,7 @@ static void driveBurst(bool reverse, uint16_t totalMs) {
   Serial.println(reverse ? F("BURST_REV_END") : F("BURST_FWD_END"));
 }
 
+#if !MOTOR_CONNECTED
 // Full-level wiring tap, motor disconnected: one input HIGH for TAP_MS, the other LOW.
 static void wireTap() {
   inputsLow();
@@ -263,25 +242,22 @@ static void wireTap() {
   digitalWrite(STATUS_LED_PIN, LOW);
   Serial.println(F("TAP_DONE"));
 }
+#endif
 
 static void runStage(uint8_t s) {
   switch (s) {
+#if !MOTOR_CONNECTED
     case STAGE_METER:
       inputsLow();  // no motion: the operator meters M1A and M1B now
       break;
     case STAGE_TAP:
       wireTap();
       break;
-    case STAGE_FWD:
-      driveBurst(false, BURST_MS);
-      break;
     case STAGE_REV:
       driveBurst(true, BURST_MS);
       break;
-    case STAGE_UNLOADED:
-      driveBurst(false, BURST_MS);
-      break;
-    case STAGE_LOADED:
+#endif
+    case STAGE_FWD:
       driveBurst(false, BURST_MS);
       break;
     default:
@@ -292,6 +268,8 @@ static void runStage(uint8_t s) {
 void setup() {
   quietOutputs();
   pinMode(RED_BUTTON_PIN, INPUT_PULLUP);
+  // A held switch across reset must be released before it can request a stage.
+  buttonStable = buttonRaw = true;
   pinMode(STATUS_LED_PIN, OUTPUT);
   digitalWrite(STATUS_LED_PIN, LOW);
   Serial.begin(9600);
@@ -309,7 +287,9 @@ void loop() {
     digitalWrite(STATUS_LED_PIN, ((now / 100) % 2) ? HIGH : LOW);
     if ((uint32_t)(now - lastReport) >= REPORT_MS) {
       lastReport = now;
-      Serial.print(F("PASS motor stages=6 sequence_done motion_not_sensed lcd_nack="));
+      Serial.print(F("PASS motor stages="));
+      Serial.print(STAGE_DONE - 1);
+      Serial.print(F(" sequence_done motion_not_sensed lcd_nack="));
       Serial.println(nackCount);
     }
     return;

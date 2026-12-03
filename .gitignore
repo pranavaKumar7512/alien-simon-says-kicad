@@ -43,3 +43,4 @@ fp-info-cache
 
 # per-step test sketches: compiler output
 step-tests/*/build/
+build-steps/*/wokwi_diagram/build/

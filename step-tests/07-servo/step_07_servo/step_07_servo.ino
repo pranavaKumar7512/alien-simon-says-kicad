@@ -42,7 +42,7 @@ static const uint16_t FULL_SPAN_US = 2300U - 700U; // full travel between the tw
 static const uint32_t STEP_MS = 20UL;              // one pulse update every 20 ms
 static const uint32_t REPORT_MS = 250UL;
 
-enum Phase : uint8_t { WARNING, OUT, HOLD, BACK, DONE };
+enum Phase : uint8_t { WARNING, OUT, HOLD, BACK, REST_HOLD, DONE };
 static Phase phase = WARNING;
 static uint32_t phaseStartedAt = 0;
 static uint32_t lastStepAt = 0;
@@ -59,6 +59,7 @@ static const char *phaseName() {
     case OUT: return "OUT";
     case HOLD: return "HOLD";
     case BACK: return "BACK";
+    case REST_HOLD: return "REST_HOLD";
     default: return "DONE";
   }
 }
@@ -167,8 +168,7 @@ void loop() {
             phase = HOLD;
             phaseStartedAt = now;
           } else {
-            detachServo();
-            phase = DONE;
+            phase = REST_HOLD;
             phaseStartedAt = now;
           }
         } else {
@@ -182,6 +182,16 @@ void loop() {
       digitalWrite(STATUS_LED_PIN, HIGH);
       if ((uint32_t)(now - phaseStartedAt) >= HOLD_MS) {
         startMove(REST_US, BACK);
+      }
+      break;
+
+    case REST_HOLD:
+      digitalWrite(STATUS_LED_PIN, HIGH);
+      // Allow at least five complete 20 ms frames after the final write.
+      if ((uint32_t)(now - phaseStartedAt) >= 100UL) {
+        detachServo();
+        phase = DONE;
+        phaseStartedAt = now;
       }
       break;
 

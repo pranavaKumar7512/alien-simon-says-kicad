@@ -124,7 +124,7 @@ def readme():
            for key, title, _ in d.SECTIONS if key == sec]
     trows = [["%d %s" % (i, key), "`%s`" % stt.sketch_name(i, key),
               "USB only, supply unplugged" if stt.POWER[key] == "usb"
-              else "upload with the `A2` wire pulled, then run on the supply, never on USB (procedure below)",
+              else "isolate Uno jumpers for USB upload, then run on the supply, never on USB (procedure below)",
               stt.EXPECT[key], stt.SIM[key]]
              for i, (key, _, _) in enumerate(d.SECTIONS, start=1)]
     tests_section = f"""## Test each step
@@ -141,12 +141,14 @@ offline wiring check for all {len(d.SECTIONS)} steps and then the simulation of 
 
 {table(["Step", "Sketch to upload", "How to run it", "What to expect", "Simulation"], trows)}
 
-**Run safely.** USB and the 5 V supply are never connected together. Strips, servo and
-motor never run from USB. For steps 6 to 8, and for any older test run on a bench built
-past step 5, the Uno 5V wire at hole `A2` puts USB on the strip row, so: unplug the
-supply, pull the Uno 5V wire from `A2`, upload over USB, unplug USB, reseat the `A2`
-wire, meter +5 V against both grounds, then connect the supply. The Serial Monitor
-cannot be used on the supply: read D13 and the LCD. Each step's README has the details.
+**Run safely.** USB and the 5 V supply are never connected together. With both unplugged,
+disconnect the jumper at the Uno pin labelled 5V and every peripheral signal jumper at the
+Uno header. The soldered board hole `A2` stays connected; analog A2 is a motor signal.
+Connect USB and upload, then unplug USB. The sketch starts on USB, so keep signals disconnected.
+With everything unpowered, refit the jumpers and check labels. Meter +5 V against both grounds
+and follow the power gates before connecting the supply. Strips, servo and motor never run from
+USB. The Serial Monitor cannot be used on the supply: read D13 and the LCD. Each step's README
+has the details.
 
 Nothing was tested on hardware. **Passing a test is not approval to power up.**
 
@@ -322,7 +324,7 @@ Results from 2026-11-30:
 | Independent stripboard short/open check (`scripts/verify_build.py`) | 57 passed, 0 failed; self-test caught 75 of 75 table faults, 2 of 2 physical faults and 4 of 4 board faults |
 | Board generator run twice (`scripts/gen_pcb.py`) | identical board file |
 | Wokwi simulation of the whole design | no scenario run; the project compiles and has the same connections as the earlier soldered-module design |
-| Per-step tests (`step-tests/`) | wiring check passes for all 8 steps; steps 1-5 simulated and pass; steps 6-8 compile but were not simulated (Wokwi quota used up). See [step-tests/STATUS.md](step-tests/STATUS.md) |
+| Per-step tests (`step-tests/`) | wiring check passes for all 8 steps; steps 1, 4 and 5 simulated and passed; changed steps 2, 3 and 7 were not re-simulated; steps 6 and 8 were not simulated (Wokwi quota used up). See [step-tests/STATUS.md](step-tests/STATUS.md) |
 
 Not covered: servo and motor movement, current, voltage drop, soldering and the
 real parts. Details: [sim/SIMULATION.md](sim/SIMULATION.md).

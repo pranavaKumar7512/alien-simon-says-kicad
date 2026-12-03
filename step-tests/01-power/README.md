@@ -72,6 +72,8 @@ Do these before connecting anything to USB or the supply. Use a multimeter in co
 
 ## Run on the bench
 
+The USB-only instructions immediately below apply to the step-only bench. On a populated bench with loads, use the isolation procedure below for upload, then run from the supply only after the applicable gates and meter checks.
+
 This step needs **USB only, with the 5 V supply NOT connected**. USB and the 5 V supply must
 NEVER be connected at once. Leave the barrel-jack wire unplugged from the supply.
 
@@ -93,10 +95,13 @@ NEVER be connected at once. Leave the barrel-jack wire unplugged from the supply
 Nothing else is wired at this step, so nothing else should respond: no sound (step 02), no
 buttons (03), no LCD (step 05 adds the LCD verdict, not this step) and no motion (steps 07-08).
 
-**Rerunning this sketch on a bench built through step 06 or later:** the strips, servo and
-motor share row A with the Uno 5V wire. Do not run it from USB there. Use the supply procedure
-in the step 06 test's README (remove the Uno 5V wire from A2 for the USB upload, reseat it, and
-connect the supply only after the gates and meter checks).
+For USB upload on a populated bench with loads:
+
+1. Unplug the 5 V supply and unplug USB.
+2. Disconnect the 5V jumper and every peripheral signal jumper **at the Uno header**. The 5V jumper is on the Uno pin labelled **5V**, not analog pin A2 and not board hole A2, which is soldered.
+3. Connect USB and upload, then unplug USB. The uploaded sketch starts running on USB, so keep the peripheral signals disconnected throughout.
+4. With everything unpowered, refit the jumpers and check their labels. USB and the 5 V supply are never connected together.
+
 
 ## Safety
 

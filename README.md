@@ -390,21 +390,23 @@ The Wokwi simulation needs a Wokwi CI token and CI minutes. The free plan's mont
 
 | Step | Sketch to upload | How to run it | What to expect | Simulation |
 |---|---|---|---|---|
-| 1 power | `step_01_power` | USB only, supply unplugged | D13 (the Uno's on-board LED) blinks once a second. Meter row A against the Uno GND pin: about 4.7 to 5.1 V. | simulated, passes |
-| 2 sound | `step_02_sound` | USB only, supply unplugged | Track 1 plays once, quietly. D13: slow blink = waiting, fast blink = PASS, three flashes then a pause = FAIL. | simulated, passes |
-| 3 buttons | `step_03_buttons` | USB only, supply unplugged | D13 lights while a button is held and blinks fast after all four buttons were pressed. | simulated, passes |
+| 1 power | `step_01_power` | USB only, supply unplugged | D13 (the Uno's on-board LED) blinks 1 s on, 1 s off. Meter row A against the Uno GND pin: about 4.7 to 5.1 V. | simulated, passes |
+| 2 sound | `step_02_sound` | USB only, supply unplugged | Track 1 plays once, quietly. D13: slow blink = waiting, fast blink = PASS, three flashes then a pause = FAIL. | changed; not re-simulated |
+| 3 buttons | `step_03_buttons` | USB only, supply unplugged | D13 lights while a button is held and blinks fast after all four buttons were pressed in prompted red, green, blue, yellow order. | changed; not re-simulated |
 | 4 start | `step_04_start` | USB only, supply unplugged | D13 blinks slowly until Start is pressed. The ring light shows for about half a second per press, then D13 blinks fast (PASS). Three flashes = FAIL. | simulated, passes |
 | 5 lcd | `step_05_lcd` | USB only, supply unplugged | The LCD shows `STEP 05 LCD TEST`, counts up, then `PASS COUNT 0020`. D13 blinks fast. | simulated, passes |
-| 6 strips | `step_06_strips` | upload with the `A2` wire pulled, then run on the supply, never on USB (procedure below) | Each strip lights in turn at low brightness: red, green, blue, then yellow (amber). Then all are dark and D13 blinks fast. The colours are judged by eye. | compiles; NOT simulated (Wokwi quota used up) |
-| 7 servo | `step_07_servo` | upload with the `A2` wire pulled, then run on the supply, never on USB (procedure below) | D13 blinks fast for 10 s (keep clear of the arm), then the arm makes one slow out-and-back move and D13 blinks fast again. | compiles; NOT simulated (Wokwi quota used up) |
-| 8 motor | `step_08_motor` | upload with the `A2` wire pulled, then run on the supply, never on USB (procedure below) | Six stages, each waiting for the red play button. Meter checks first, then short low-power bursts with the motor disconnected. The motor turns only in stages 5 and 6. D13 blinks fast at the end. | compiles; NOT simulated (Wokwi quota used up) |
+| 6 strips | `step_06_strips` | isolate Uno jumpers for USB upload, then run on the supply, never on USB (procedure below) | Each strip lights in turn at low brightness: red, green, blue, then yellow (amber). Then all are dark and D13 blinks fast. The colours are judged by eye. | compiles; NOT simulated (Wokwi quota used up) |
+| 7 servo | `step_07_servo` | isolate Uno jumpers for USB upload, then run on the supply, never on USB (procedure below) | D13 blinks fast for 10 s (keep clear of the arm), then the arm makes one slow out-and-back move and D13 blinks fast again. Remove horn and linkage for the first powered run; observe motion. | changed; not re-simulated |
+| 8 motor | `step_08_motor` | isolate Uno jumpers for USB upload, then run on the supply, never on USB (procedure below) | Use the default disconnected-output build for four button-triggered checks and bursts, then upload the connected-motor build and verify its one forward burst stage before connecting the motor. Observe motion and stopping; completion does not sense either. | compiles; NOT simulated (Wokwi quota used up) |
 
-**Run safely.** USB and the 5 V supply are never connected together. Strips, servo and
-motor never run from USB. For steps 6 to 8, and for any older test run on a bench built
-past step 5, the Uno 5V wire at hole `A2` puts USB on the strip row, so: unplug the
-supply, pull the Uno 5V wire from `A2`, upload over USB, unplug USB, reseat the `A2`
-wire, meter +5 V against both grounds, then connect the supply. The Serial Monitor
-cannot be used on the supply: read D13 and the LCD. Each step's README has the details.
+**Run safely.** USB and the 5 V supply are never connected together. With both unplugged,
+disconnect the jumper at the Uno pin labelled 5V and every peripheral signal jumper at the
+Uno header. The soldered board hole `A2` stays connected; analog A2 is a motor signal.
+Connect USB and upload, then unplug USB. The sketch starts on USB, so keep signals disconnected.
+With everything unpowered, refit the jumpers and check labels. Meter +5 V against both grounds
+and follow the power gates before connecting the supply. Strips, servo and motor never run from
+USB. The Serial Monitor cannot be used on the supply: read D13 and the LCD. Each step's README
+has the details.
 
 Nothing was tested on hardware. **Passing a test is not approval to power up.**
 
@@ -495,7 +497,7 @@ Results from 2026-11-30:
 | Independent stripboard short/open check (`scripts/verify_build.py`) | 57 passed, 0 failed; self-test caught 75 of 75 table faults, 2 of 2 physical faults and 4 of 4 board faults |
 | Board generator run twice (`scripts/gen_pcb.py`) | identical board file |
 | Wokwi simulation of the whole design | no scenario run; the project compiles and has the same connections as the earlier soldered-module design |
-| Per-step tests (`step-tests/`) | wiring check passes for all 8 steps; steps 1-5 simulated and pass; steps 6-8 compile but were not simulated (Wokwi quota used up). See [step-tests/STATUS.md](step-tests/STATUS.md) |
+| Per-step tests (`step-tests/`) | wiring check passes for all 8 steps; steps 1, 4 and 5 simulated and passed; changed steps 2, 3 and 7 were not re-simulated; steps 6 and 8 were not simulated (Wokwi quota used up). See [step-tests/STATUS.md](step-tests/STATUS.md) |
 
 Not covered: servo and motor movement, current, voltage drop, soldering and the
 real parts. Details: [sim/SIMULATION.md](sim/SIMULATION.md).

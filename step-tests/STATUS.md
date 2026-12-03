@@ -28,15 +28,15 @@ The guide also has a whole-board check before the Power section.
 | Step | Wiring check (offline) | KiCad PCB pad-net check | Wokwi simulation | Not proven |
 |---|---|---|---|---|
 | 01 power | PASS, both diagrams | PASS, both diagrams | PASS, both diagrams (2026-12-01); Uno +5V wire fault fails | Real voltage and current, the barrel jack, GND wires (a missing Uno GND wire is not detected), soldering |
-| 02 sound | PASS, both diagrams | PASS, both diagrams | PASS, both diagrams (2026-12-01); DFPlayer RX wire fault fails | Audio (the DFPlayer is a mock), the SD card and file names, the 1 k value, +5V wiring (fault passes) |
-| 03 buttons | PASS, both diagrams | PASS, both diagrams | PASS, both diagrams (2026-12-01); a signal or GND wire fault fails | +5V wiring (fault passes), switch bounce, soldering |
+| 02 sound | PASS, both diagrams | PASS, both diagrams | NOT re-simulated after sketch and scenario changes; previous PASS was for the old version | Audio (the DFPlayer is a mock), the SD card and file names, the 1 k value, +5V wiring (fault passes) |
+| 03 buttons | PASS, both diagrams | PASS, both diagrams | NOT re-simulated after sketch and scenario changes; previous PASS was for the old version | +5V wiring (fault passes), switch bounce, soldering |
 | 04 start | PASS, both diagrams | PASS, both diagrams | PASS, both diagrams (2026-12-01); Start signal or GND wire fault fails | The ring LED (the sketch cannot see it; an LED wire fault passes), LED polarity and current, +5V wiring |
 | 05 lcd | PASS, both diagrams | PASS, both diagrams | PASS, both diagrams (2026-12-01); SDA or SCL wire fault fails | What the LCD shows (no screenshot), contrast, LCD power wiring (fault passes) |
 | 06 strips | PASS, both diagrams | PASS, both diagrams | **Not run**: Wokwi free-plan CI minute quota used up. The sketch compiles | Everything the simulation would have shown. Pixels are not visible to the sketch even in the simulator, so strip colours and which strip lights need a bench check |
-| 07 servo | PASS, both diagrams | PASS, both diagrams | **Not run**: same quota. The sketch compiles | Everything the simulation would have shown, the real arm travel and linkage, the servo supply |
+| 07 servo | PASS, both diagrams | PASS, both diagrams | **Not re-simulated** after sketch changes; previous version was not run due to quota | Everything the simulation would have shown, the real arm travel and linkage, the servo supply |
 | 08 motor | PASS, both diagrams; SW1:1 fault fails both | PASS, both diagrams | **Not run**: same quota. The sketch compiles | Everything the simulation would have shown. The `expect-pin` checks in the scenario were never executed, so the scenario itself is unverified |
 
-Steps 06, 07 and 08 are **not simulation-tested**. Re-run `python sim/run_all_step_tests.py`
+The current steps 02, 03 and 07 have **not been re-simulated** after changes; steps 06 and 08 are also **not simulation-tested**. Re-run `python sim/run_all_step_tests.py`
 once the Wokwi quota is restored (each full run uses CI minutes, so run it once, not per step).
 
 Every step's wiring is also unproven for: solder joints, cut tracks on the real board,

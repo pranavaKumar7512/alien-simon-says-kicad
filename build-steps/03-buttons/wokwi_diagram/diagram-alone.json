@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "editor": "wokwi",
+  "author": "Alien Simon Says",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 990,
+      "left": 401,
+      "rotate": 45,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "button-red",
+      "top": 369.013,
+      "left": 409.209,
+      "rotate": 135,
+      "attrs": {
+        "color": "black"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "button-green",
+      "top": 409.743,
+      "left": 449.939,
+      "rotate": 135,
+      "attrs": {
+        "color": "black"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "button-blue",
+      "top": 450.472,
+      "left": 490.668,
+      "rotate": 135,
+      "attrs": {
+        "color": "black"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "button-yellow",
+      "top": 491.201,
+      "left": 531.397,
+      "rotate": 135,
+      "attrs": {
+        "color": "black"
+      }
+    },
+    {
+      "type": "chip-barrel-jack-breakout",
+      "id": "barrel-jack-breakout",
+      "top": 105,
+      "left": 930,
+      "rotate": 45,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [
+      "uno:5V",
+      "barrel-jack-breakout:5V",
+      "#FF0000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "uno:GND.2",
+      "#000000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "barrel-jack-breakout:GND",
+      "#C4A484",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "button-red:2.l",
+      "#000000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "button-green:2.l",
+      "#000000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "button-blue:2.l",
+      "#000000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "button-yellow:2.l",
+      "#000000",
+      []
+    ],
+    [
+      "uno:A0",
+      "button-yellow:1.l",
+      "#FFFF00",
+      []
+    ],
+    [
+      "uno:6",
+      "button-red:1.l",
+      "#0000FF",
+      []
+    ],
+    [
+      "uno:7",
+      "button-green:1.l",
+      "#FFA500",
+      []
+    ],
+    [
+      "uno:8",
+      "button-blue:1.l",
+      "#808080",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

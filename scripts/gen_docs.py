@@ -349,7 +349,9 @@ def guide_intro():
         "- Soldering iron, solder, multimeter with a continuity beep.",
     ] + (["- Stripboard cutter."] if d.CUTS else []) + [
         "- Insulated hook-up wire in the colours in the wire tables.",
-        "- Bus wire, about 20 AWG tinned, for the +5V and GND_LOAD strips (fit last, see the last section).",
+        "- Bus wire, about 20 AWG tinned, for the +5V and GND_LOAD strips (fit before step 6 testing).",
+        "- Prepared FAT32 microSD card with tracks 0001-0007 from the game repository `sdcard/card-mp3/`.",
+        "- Regulated, current-limited 5.0 V nominal supply and a USB cable for the Uno.",
         "- Wire for heavy runs: about 20 AWG (18 AWG does not fit the 1.0 mm holes). Thinner "
         "hook-up wire is fine for signals.",
         "- 4 x 2-leg momentary push buttons (play buttons), off the board.",
@@ -386,11 +388,6 @@ def extra_checks(key):
         out.append("- AJ8 (+5V) must NOT beep with AI9 (logic ground). AI and AJ are "
                    "neighbour strips. One solder bridge would short the supply.")
         out.append("")
-    if key == "motor":
-        out.append("Before any motor test: secure the VB- wire (C56) and meter it to GND_LOAD. "
-                   "It must beep. A loose C56 sends motor current back through the thin logic "
-                   "ground and the Uno.")
-        out.append("")
     return out
 
 
@@ -414,9 +411,11 @@ def guide_tests():
 
 def guide_last():
     return [
-        "## Last: bus wires (fit after every step)",
+        "## Bus wires (fit before step 6 testing)",
         "",
-        "- Fit the bus wires only after every row A and row C lead is soldered and clipped.",
+        "- With all power disconnected, fit all row A and row C leads for the complete build, "
+        "including the later servo and motor leads, and clip them before fitting the bus wires. "
+        "Complete the independent VB- check before connecting U2 GND to AI56, as instructed below.",
         "- Lay each bus wire along its strip on the copper side, over the joints. Do not push "
         "it through the end holes.",
         "- Use tinned bus wire, %s. The 18 AWG wire does not fit the 1.0 mm holes." % HEAVY,
@@ -424,10 +423,19 @@ def guide_last():
     ] + md_table(["From", "To", "Net"],
                  [[a, b, net] for a, b, net in d.BUS_WIRES]) + [
         "",
-        "Then check: +5V must beep across A2 to A59. GND_LOAD must beep across C2 to C58. "
+        "With all power off and module and Uno wire ends disconnected, check: +5V must beep across A2 to A59. GND_LOAD must beep across C2 to C58. "
         "+5V must NOT beep with GND_LOAD.",
         "",
     ]
+
+
+def upload_procedure():
+    return ("With the supply unplugged and USB unplugged, disconnect from the Uno header "
+            "the 5V jumper (the Uno pin labelled 5V, not analog pin A2 and not hole A2, "
+            "which is soldered) and every peripheral signal jumper. Connect USB and upload, "
+            "then unplug USB. With everything unpowered, refit the jumpers and check labels. "
+            "USB and the 5 V supply are never connected together. The uploaded sketch starts "
+            "running on USB, so the peripheral signals must stay disconnected throughout.")
 
 
 def guide_step(key, s, st, hnet):
@@ -455,8 +463,32 @@ def guide_step(key, s, st, hnet):
               "- The Uno's two GND pins are joined inside the Uno. GND_LOAD and GND_LOGIC are "
               "also joined inside the MDD3A (its signal GND is VB-). Once those wires are on, "
               "they beep through the Uno and the driver. That is expected.",
-              "- Bus wires are NOT fitted here. They are the last job: see the last section."]
+              "- Before step 6 testing, fit all row A and C leads and the bus wires; see the bus-wire section."]
         L.append("")
+    if key == "strips":
+        L += ["**Before this test:** with everything unpowered, fit all row A and C leads "
+              "for the complete build and the bus wires as described in the bus-wire section. "
+              "Before connecting U2 GND to AI56, fit and tug-test the VB- wire at the screw "
+              "terminal and C56. Measure from the actual VB- screw terminal to the PS1 negative terminal through C58: "
+              "require low resistance close to that of the shorted probes. This isolates the check from the alternate Uno ground "
+              "path. A loose VB- lead sends motor current through the thin logic ground and Uno. "
+              "Open owner decision before connecting AI56: whether to retain U2 signal GND "
+              "to AI56. The design includes it and the game reference also connects driver "
+              "logic GND; do not change wiring without the owner's decision. Complete the other "
+              "step 6 wiring and checks first.", ""]
+    if key == "motor":
+        L += ["**Prerequisite:** fit SW1 (the red play button) and its D6 and ground wiring "
+              "from step 3; it provides GO when running on the supply.",
+              "**Open owner decision before step 8:** whether to retain U2 signal GND to AI56. "
+              "This design includes it, and the game reference also connects driver logic GND. "
+              "Do not change the wiring without the owner's decision. Before connecting AI56, "
+              "fit and tug-test VB- at the screw terminal and C56 with power off, then check "
+              "resistance from the actual VB- screw terminal to the PS1 negative terminal through C58: "
+              "require low resistance close to that of the shorted probes. "
+              "The alternate Uno ground path must be disconnected for this check.",
+              "Identify M1A and M1B on the MDD3A control input header, distinct from the "
+              "similarly labelled motor output screw terminals. The 5V0 control-header pin is "
+              "an output; do not feed it. Insulate each of the motor's four encoder leads.", ""]
     if off:
         L += ["### Off-board parts (wire them, do not solder them to the board)", ""]
         for r in off:
@@ -510,13 +542,16 @@ def guide_step(key, s, st, hnet):
         L += ["Do these checks with the DFPlayer ends of its wires still **free** and the "
               "speaker not connected. A connected module can make a good board beep.", ""]
     if key == "power":
-        L += ["With the supply unplugged, +5V and GND_LOAD must NOT beep. There is no fuse, "
+        L += ["With all power off and modules and Uno disconnected, +5V and GND_LOAD must NOT beep. There is no fuse, "
               "so a short here puts the supply's full current into the wiring.", ""]
+    L += ["With all power off, disconnect module and Uno ends of wires for the isolated "
+          "board continuity checks below. After restoring connections with power off, use "
+          "resistance mode for +5V against both grounds; account for module paths and "
+          "investigate persistent shorts or unexplained low resistance before applying power.", ""]
     L.append("Must beep together (same net, one piece of copper):")
     L += ["- " + t for t in together] + [""]
     if not_beep:
-        L.append("Must NOT beep. A short chirp that fades can be a capacitor inside a "
-                 "connected module charging. A steady beep is a short:")
+        L.append("Must NOT beep with modules and Uno disconnected; investigate any beep:")
         L += ["- " + t for t in not_beep] + [""]
     if cut_lines:
         L.append("Cut checks:")
@@ -535,7 +570,18 @@ def guide_step(key, s, st, hnet):
                         "%s pin %s (%s)" % (b, pb, d.pin_name(b, pb)),
                         PARTS[a]["pins"][pa], colour_text(colr), gauge(a, pa)]
                        for a, pa, b, pb, colr, _ in late]) + [""]
-    L += ["### Test sketch for this step", ""] + stt.step_block(s, key) + [""]
+    block = stt.step_block(s, key)
+    block[2] = "- How to run it safely: " + upload_procedure() + (
+        " Strips, servo and motor never run from USB. The Serial Monitor cannot be used "
+        "while the supply is connected." if s >= 6 else " For a bench populated with loads, "
+        "refit only with power off, then use the verified supply for the test. On an isolated "
+        "steps 1-5 bench with no high-load peripherals fitted, USB may be used alone for the "
+        "test after checking the test README and applicable ratings.")
+    if key == "motor":
+        block[3] = ("- What to expect: follow the disconnected-output and connected-motor "
+                    "modes in `step-tests/08-motor/README.md`; observe the output and motor "
+                    "yourself, because a completion indication cannot sense motion.")
+    L += ["### Test sketch for this step", ""] + block + [""]
     L += ["### Look at", "",
           "- KiCad step files: `build-steps/%02d-%s/`" % (s, key),
           "- Picture: `out/renders/%02d-%s-top.png`" % (s, key), ""]
@@ -554,7 +600,7 @@ def guide_full_board(st, hnet):
     first = {n: sorted(built[n], key=lambda h: (h[1], h[0]))[0] for n in order}
     rows = {n: {h[1] for h in built[n]} for n in order}
     L = ["## Whole board check (before the Power section)", "",
-         "Do this with every step and the bus wires on, and the supply unplugged. It covers "
+         "Do this with every step and the bus wires on, all power disconnected, and the module and Uno ends of wires disconnected. It covers "
          "the whole board at once, as the step checks each cover only step 1 plus that step.",
          "", "Must beep together (same net, one piece of copper):"]
     for n in order:
@@ -562,8 +608,7 @@ def guide_full_board(st, hnet):
         assert len({group(h) for h in hs}) == 1, "full board: net %s not one piece" % n
         L.append("- **%s**: %s" % (n, ", ".join(hn(h) for h in hs)))
     L += ["", "Must NOT beep (each net against the three rails, and against every net on a "
-          "neighbour strip, where a solder bridge would land). A short chirp that fades can "
-          "be a capacitor inside a connected module charging. A steady beep is a short:"]
+          "neighbour strip, where a solder bridge would land), with modules and Uno disconnected. Investigate any beep:"]
     for n in order:
         others = [m for m in RAILS if m in built and m != n]
         others += [m for m in order if m not in RAILS and m != n and m not in others
@@ -581,7 +626,9 @@ def guide_full_board(st, hnet):
         if parts:
             L.append("- **%s** at %s must NOT beep with %s" % (n, hn(first[n]), "; ".join(parts)))
     L += ["", "GND_LOAD and GND_LOGIC beep through the Uno and the MDD3A once those are "
-          "wired. That is expected (see Power).", ""]
+          "wired. That is expected (see Power). After reconnecting with power off, check resistance "
+          "from +5V to both grounds; investigate persistent shorts or unexplained low resistance "
+          "while accounting for module paths before applying power.", ""]
     return L
 
 
@@ -599,30 +646,34 @@ def guide_power():
         "same breakout and supersedes its older wording, and matches the breadboard build. "
         "VB+ must never come from Uno USB or Vin.",
         "- Never use a 9 V battery for the motor (FIT0458 is rated 3 to 7.5 V, 2.8 A stall).",
-        "- Confirm the 5 V supply is regulated and rated for: Uno, LCD, DFPlayer, "
-        "servo, motor and all four strips. Measure it under the load before you trust it.",
+        "- Confirm the supply is regulated 5.0 V nominal, current-limited, and rated for the "
+        "Uno, LCD, DFPlayer, servo, motor and all four strips. Record its tolerance and "
+        "verify polarity and unloaded voltage before connecting it; measure under load before "
+        "you trust it. Confirm protection and ratings for the weakest conductor and connector.",
         "- **No fuse and no bulk capacitor.** Both were removed from this build at the "
         "owner's decision. The owner reports that their physical build ran well; that was "
         "not verified here. Without a fuse, a short circuit lets the supply push its full "
-        "current through the wiring: meter +5V against both grounds before every first "
+        "current through the wiring: check resistance from +5V to both grounds with power off before every first "
         "connection and keep the supply where you can unplug it at once.",
-        "- OPEN DECISION before step 8: omit the MDD3A signal-ground wire (U2 GND to AI56)? "
-        "The design wires it. The README wiring does not. Decide this first.",
         "- WARNING: GND_LOAD and GND_LOGIC also join inside the MDD3A, where signal GND is "
         "VB-. If the VB- wire (C56) comes loose, motor current returns through the thin logic "
-        "ground and the Uno. Secure C56 and meter it to GND_LOAD before any motor test.",
+        "ground and the Uno. Check the VB- screw terminal to the PS1 negative terminal through C58 before connecting AI56, as described "
+        "in step 8, before any motor test.",
         "- Wire gauge: about 20 AWG for PS1-A58, PS1-C58, A56 and C56 to the MDD3A, the "
         "motor leads and the bus wires. Thinner hook-up wire is fine for signals.",
         "- Strips and motor together: do not run full-white strips with the motor until the "
         "current is measured.",
         "- Speaker: %s. The firmware default volume is 30 (`alien-simon-says/game_settings.h`, "
         "`SETTING_AUDIO_VOLUME`). Check it against the speaker rating. Lower it before the "
-        "first sound test, for example to 10." % PARTS["LS1"]["value"],
-        "- Motor inputs: the design has no pull-downs. With the motor unplugged and the driver "
-        "powered but the Uno held in reset, M1A and M1B must read near 0 V to GND. If they do "
-        "not, the README calls for 10 k pull-downs, which are not in this design.",
-        "- Bus wires (A2 to A59, C2 to C58) are the last job. Do not rely on the strip copper "
-        "alone for motor or LED current.",
+        "first sound test, using the commissioning value 3." % PARTS["LS1"]["value"],
+        "- Motor inputs: the design has no pull-downs. With the driver unpowered, measure "
+        "M1A and M1B to GND resistance at the control header; readings alone cannot prove "
+        "bias because semiconductor paths may affect them. With the motor disconnected, "
+        "observe the differential motor output through power-up, Uno reset, boot and shutdown "
+        "using suitable differential measurement. Stop if a defined safe output cannot be "
+        "demonstrated; pull-downs are an owner decision. Follow the step 08 README.",
+        "- Fit the bus wires (A2 to A59, C2 to C58) before step 6 testing. Do not rely on "
+        "the strip copper alone for motor or LED current.",
         "- `GND_LOAD` and `GND_LOGIC` join off the board inside the Uno and inside the MDD3A. "
         "Before the Uno and driver are wired they must not beep. Once wired, they beep "
         "through them, which is expected.",
@@ -645,6 +696,14 @@ def build_guide():
     lines += guide_last()
     lines += guide_full_board(st, hnet)
     lines += guide_power()
+    lines += ["## Final: upload and try the game", "",
+              "After the checks and open safety gates above are resolved, upload the physical "
+              "game sketch `../alien-simon-says/alien-simon-says.ino`. " + upload_procedure(), "",
+              "With the prepared FAT32 card fitted, perform a cold-start trial on the verified "
+              "supply: press Start, play and check each colour and its sound, deliberately lose "
+              "and observe the servo, motor and audio, then restart. Check the first sound command "
+              "after cold start. Stop on unexpected motion, reset, voltage sag or heating. "
+              "These observations do not replace the power and component-rating gates above.", ""]
     path = os.path.join(DOCS, "BUILD_GUIDE.md")
     with io.open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines).rstrip() + "\n")

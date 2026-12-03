@@ -50,7 +50,11 @@ Results (2026-12-01):
 The two PASS rows are expected: the button and sketch use no +5V, and the sketch has no way
 to see its own LED. A pass here does not prove the LED lights or that +5V is wired.
 
+A person must observe the ring LED; the PASS only reports the commanded output.
+
 ## Run on the bench
+
+The USB-only instructions immediately below apply to the step-only bench. On a populated bench with loads, use the isolation procedure below for upload, then run from the supply only after the applicable gates and meter checks.
 
 This step needs **USB only. Never connect USB and the 5 V supply at the same time**; keep the
 supply unplugged.
@@ -70,13 +74,15 @@ supply unplugged.
 5. From step 05 on, the same verdict is also shown on the LCD. There is no LCD in step 04.
 
 On boot the sketch drives D5 and A2 low, clears the four strips and leaves the servo
-unattached, so it is safe to rerun on a later bench; D9 and D10 are never used.
+unattached, D9 and D10 are never used. A populated bench requires the isolation procedure below.
 
-**Rerunning on a bench that is built through step 6 or later:** the Uno +5V wire (`A2`)
-and every load share one strip row, so USB would power the strips, and later the servo and
-motor. Do not do that. Use the supply procedure in the step 06 test's README (remove the `A2`
-wire for the USB upload, unplug USB, reseat the wire, then supply power after the gates) and
-read the D13 code. Steps 01-05 benches can use USB only.
+For USB upload on a populated bench with loads:
+
+1. Unplug the 5 V supply and unplug USB.
+2. Disconnect the 5V jumper and every peripheral signal jumper **at the Uno header**. The 5V jumper is on the Uno pin labelled **5V**, not analog pin A2 and not board hole A2, which is soldered.
+3. Connect USB and upload, then unplug USB. The uploaded sketch starts running on USB, so keep the peripheral signals disconnected throughout.
+4. With everything unpowered, refit the jumpers and check their labels. USB and the 5 V supply are never connected together.
+
 
 ## Expected result
 

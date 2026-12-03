@@ -2,7 +2,7 @@
 //
 // WHAT IT TESTS: each button, pressed once, pulls its own Uno pin LOW (INPUT_PULLUP)
 // through its signal wire and the shared logic-GND wire. It also catches crossed
-// wires: the verdict needs the right button on the right pin, in any order.
+// wires: press the prompted buttons in order; an unexpected press fails the test.
 //
 // PINS (from the game firmware): RED D6, GREEN D7, BLUE D8, YELLOW A0.
 // Start (A1) and its LED (A3) belong to step 04, not here.
@@ -38,6 +38,8 @@ bool stuckAtBoot[BUTTON_COUNT];
 bool seen[BUTTON_COUNT];
 uint32_t changedAt[BUTTON_COUNT];
 uint32_t lastReport;
+uint8_t nextButton;
+bool wrongOrder;
 
 static void quietOutputs() {
   // Motor driver inputs have no pull-downs: hold them LOW before anything else.
@@ -55,6 +57,7 @@ static void quietOutputs() {
 }
 
 static bool allSeen() {
+  if (wrongOrder || nextButton != BUTTON_COUNT) return false;
   for (uint8_t i = 0; i < BUTTON_COUNT; ++i) {
     if (!seen[i] || stuckAtBoot[i]) return false;
   }
@@ -62,7 +65,7 @@ static bool allSeen() {
 }
 
 static void report() {
-  Serial.print(allSeen() ? F("PASS buttons") : F("STATE"));
+  Serial.print(wrongOrder ? F("FAIL buttons") : (allSeen() ? F("PASS buttons") : F("STATE")));
   for (uint8_t i = 0; i < BUTTON_COUNT; ++i) {
     Serial.print(' ');
     Serial.print(BUTTON_LETTERS[i]);
@@ -74,6 +77,10 @@ static void report() {
       Serial.print(F(" STUCK_"));
       Serial.print(BUTTON_LETTERS[i]);
     }
+  }
+  if (!wrongOrder && nextButton < BUTTON_COUNT) {
+    Serial.print(F(" NEXT="));
+    Serial.print(BUTTON_LETTERS[nextButton]);
   }
   Serial.println();
 }
@@ -109,7 +116,12 @@ void loop() {
     if (stablePressed[i] != rawPressed[i] && (uint32_t)(now - changedAt[i]) >= DEBOUNCE_MS) {
       stablePressed[i] = rawPressed[i];
       if (stablePressed[i]) {
-        seen[i] = true;
+        if (!wrongOrder && nextButton < BUTTON_COUNT && i == nextButton && !stuckAtBoot[i]) {
+          seen[i] = true;
+          ++nextButton;
+        } else {
+          wrongOrder = true;
+        }
       } else {
         stuckAtBoot[i] = false;  // released at least once: no longer stuck
       }

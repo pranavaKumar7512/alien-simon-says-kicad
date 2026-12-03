@@ -14,7 +14,7 @@
 // HOW TO READ THE RESULT
 //   Serial Monitor, 9600 baud: the play command as bytes sent to the DFPlayer
 //   (7E FF 06 12 00 00 01 FE E8 EF = play track 1), then a STATE line every 250 ms.
-//   The line becomes "PASS sound track=1 vol=10 ..." when the DFPlayer reports that
+//   The line becomes "PASS sound track=1 vol=3 ..." when the DFPlayer reports that
 //   track 1 finished. It repeats, so a late Serial Monitor still shows the verdict.
 //   It becomes "FAIL sound ..." if no finish reply arrives within 15 s.
 //   D13 (on-board LED), for a bench without the Serial Monitor:
@@ -27,7 +27,7 @@
 //   - Startup: D5 and A2 are driven LOW (motor driver inputs), the four strips are
 //     cleared, the servo is NOT attached. D9 is never touched and no analogWrite is
 //     used (Timer1 belongs to the servo). D10 is the DFPlayer reply line (SoftwareSerial).
-//   - Volume is capped at 10 of 30 for the bench (the game uses up to 30).
+//   - Volume is set to 3 of 30 for the bench (the game uses up to 30).
 #include <Adafruit_NeoPixel.h>
 #include <SoftwareSerial.h>
 
@@ -40,7 +40,7 @@ static const uint8_t MOTOR_M1B_PIN = A2;
 static const uint8_t STATUS_LED_PIN = 13;
 
 static const uint8_t TEST_TRACK = 1;     // 0001-button1.mp3 on the card
-static const uint8_t TEST_VOLUME = 10;   // bench limit: DFPlayer volume 0-30, keep <= 10 here
+static const uint8_t TEST_VOLUME = 3;    // low commissioning volume
 static const uint32_t DFPLAYER_BOOT_MS = 1500;  // the module needs about 1-2 s after power-up
 static const uint32_t COMMAND_GAP_MS = 200;
 static const uint32_t PLAY_TIMEOUT_MS = 15000;
@@ -55,7 +55,7 @@ uint8_t playFrame[FRAME_LEN];
 uint8_t replyBuf[FRAME_LEN];
 uint8_t replyCount;
 bool finishedSeen;
-uint8_t finishedTrack;
+uint16_t finishedTrack;
 bool timedOut;
 uint32_t startedAt;
 uint32_t timeoutAt;
@@ -110,10 +110,15 @@ static void readReplies() {
     replyBuf[replyCount++] = b;
     if (replyCount < FRAME_LEN) continue;
     replyCount = 0;
-    if (replyBuf[0] != 0x7E || replyBuf[9] != 0xEF) continue;
-    if (replyBuf[3] == DFPLAYER_PLAY_FINISHED) {
+    if (replyBuf[0] != 0x7E || replyBuf[1] != 0xFF || replyBuf[2] != 0x06 || replyBuf[9] != 0xEF) continue;
+    uint16_t sum = 0;
+    for (uint8_t i = 1; i <= 6; ++i) sum = (uint16_t)(sum + replyBuf[i]);
+    const uint16_t checksum = (uint16_t)(0U - sum);
+    const uint16_t received = ((uint16_t)replyBuf[7] << 8) | replyBuf[8];
+    const uint16_t track = ((uint16_t)replyBuf[5] << 8) | replyBuf[6];
+    if (checksum == received && replyBuf[3] == DFPLAYER_PLAY_FINISHED && track == TEST_TRACK) {
       finishedSeen = true;
-      finishedTrack = replyBuf[6];
+      finishedTrack = track;
     }
   }
 }

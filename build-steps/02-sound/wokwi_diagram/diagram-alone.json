@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "editor": "wokwi",
+  "author": "Alien Simon Says",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 990,
+      "left": 401,
+      "rotate": 45,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "mp3-tx-resistor",
+      "top": 340.902,
+      "left": 376.784,
+      "rotate": 135,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "type": "chip-dfplayer-mock",
+      "id": "dfplayer-mock",
+      "top": 855,
+      "left": 30,
+      "rotate": 45,
+      "attrs": {
+        "completionDelayMs": "2000"
+      }
+    },
+    {
+      "type": "chip-visual-speaker",
+      "id": "visual-speaker",
+      "top": 1186,
+      "left": 30,
+      "rotate": 45,
+      "attrs": {}
+    },
+    {
+      "type": "chip-barrel-jack-breakout",
+      "id": "barrel-jack-breakout",
+      "top": 105,
+      "left": 930,
+      "rotate": 45,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [
+      "uno:5V",
+      "barrel-jack-breakout:5V",
+      "#FF0000",
+      []
+    ],
+    [
+      "uno:5V",
+      "dfplayer-mock:VCC",
+      "#FF0000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "uno:GND.2",
+      "#000000",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "barrel-jack-breakout:GND",
+      "#C4A484",
+      []
+    ],
+    [
+      "uno:GND.1",
+      "dfplayer-mock:GND",
+      "#000000",
+      []
+    ],
+    [
+      "uno:10",
+      "dfplayer-mock:TX",
+      "#0000FF",
+      []
+    ],
+    [
+      "uno:11",
+      "mp3-tx-resistor:1",
+      "#800080",
+      []
+    ],
+    [
+      "mp3-tx-resistor:2",
+      "dfplayer-mock:RX",
+      "#800080",
+      []
+    ],
+    [
+      "visual-speaker:SPK1",
+      "dfplayer-mock:SPK1",
+      "green",
+      []
+    ],
+    [
+      "visual-speaker:SPK2",
+      "dfplayer-mock:SPK2",
+      "green",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

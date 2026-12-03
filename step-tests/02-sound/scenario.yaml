@@ -7,5 +7,5 @@ author: "Alien Simon Says"
 # A missing RX/TX wire means no reply: the last wait is never matched and wokwi-cli times out.
 steps:
   - wait-serial: "READY step_02_sound"
-  - wait-serial: "STATE sound track=1 vol=10 finished=0 cmd=7E FF 06 12 00 00 01 FE E8 EF"
-  - wait-serial: "PASS sound track=1 vol=10"
+  - wait-serial: "STATE sound track=1 vol=3 finished=0 cmd=7E FF 06 12 00 00 01 FE E8 EF"
+  - wait-serial: "PASS sound track=1 vol=3"

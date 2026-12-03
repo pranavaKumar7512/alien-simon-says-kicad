@@ -1,0 +1,28 @@
+[wokwi]
+version = 1
+firmware = "build/step_06_strips.ino.hex"
+elf = "build/step_06_strips.ino.elf"
+
+[[chip]]
+name = "grove-jhd1804"
+binary = "../../../wokwi/chips/grove-jhd1804.chip.wasm"
+
+[[chip]]
+name = "dfplayer-mock"
+binary = "../../../wokwi/chips/dfplayer-mock.chip.wasm"
+
+[[chip]]
+name = "visual-speaker"
+binary = "../../../wokwi/chips/visual-speaker.chip.wasm"
+
+[[chip]]
+name = "barrel-jack-breakout"
+binary = "../../../wokwi/chips/barrel-jack-breakout.chip.wasm"
+
+[[chip]]
+name = "mdd3a-board-visual"
+binary = "../../../wokwi/chips/mdd3a-board-visual.chip.wasm"
+
+[[chip]]
+name = "fit0458-motor-visual"
+binary = "../../../wokwi/chips/fit0458-motor-visual.chip.wasm"

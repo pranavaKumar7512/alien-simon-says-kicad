@@ -34,7 +34,7 @@ python sim/run_step_test.py 03-buttons --fault SW2:1      # remove button 2's si
 python sim/run_step_test.py 03-buttons --fault A1:5       # remove the Uno +5V wire
 ```
 
-Results (2026-12-01):
+Historical results for the previous sketch and scenario (2026-12-01; not validation of the updated version):
 
 | Run | upto | alone |
 |---|---|---|
@@ -50,12 +50,14 @@ nothing. A pass here says nothing about +5V; check +5V with a meter on the bench
 
 ## Run on the bench
 
+The USB-only instructions immediately below apply to the step-only bench. On a populated bench with loads, use the isolation procedure below for upload, then run from the supply only after the applicable gates and meter checks.
+
 This step needs **USB only. Never connect USB and the 5 V supply at the same time**; keep the
 supply unplugged.
 
 1. Supply unplugged, Uno USB connected, upload `step_03_buttons` (Arduino IDE or
    `arduino-cli compile/upload --fqbn arduino:avr:uno`).
-2. Open the Serial Monitor at 9600 baud (optional) and press red, green, blue, yellow.
+2. Open the Serial Monitor at 9600 baud (optional) and press red, green, blue, yellow in the prompted order, releasing each before the next. An unexpected press fails; reset to retry.
    Expect `STATE R=1 ...` filling in, then `PASS buttons R=1 G=1 B=1 Y=1`, repeating.
 3. Without the Serial Monitor: the on-board LED (D13) lights while a button is held and
    blinks fast (100 ms on/off) after all four were seen.
@@ -63,13 +65,15 @@ supply unplugged.
    button held): fix before trusting PASS.
 
 On boot the sketch drives D5 and A2 low, clears the four strips and leaves the servo
-unattached, so it is safe to rerun on a later bench; D9 and D10 are never used.
+unattached, D9 and D10 are never used. A populated bench requires the isolation procedure below.
 
-**Rerunning on a bench that is built through step 6 or later:** the Uno +5V wire (`A2`)
-and every load share one strip row, so USB would power the strips, and later the servo and
-motor. Do not do that. Use the supply procedure in the step 06 test's README (remove the `A2`
-wire for the USB upload, unplug USB, reseat the wire, then supply power after the gates) and
-read the D13 code. Steps 01-05 benches can use USB only.
+For USB upload on a populated bench with loads:
+
+1. Unplug the 5 V supply and unplug USB.
+2. Disconnect the 5V jumper and every peripheral signal jumper **at the Uno header**. The 5V jumper is on the Uno pin labelled **5V**, not analog pin A2 and not board hole A2, which is soldered.
+3. Connect USB and upload, then unplug USB. The uploaded sketch starts running on USB, so keep the peripheral signals disconnected throughout.
+4. With everything unpowered, refit the jumpers and check their labels. USB and the 5 V supply are never connected together.
+
 
 ## Safety
 

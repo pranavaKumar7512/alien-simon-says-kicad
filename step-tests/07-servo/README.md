@@ -11,7 +11,7 @@ drives the arm within the game's physical travel, at the game's speed, and retur
 | Rest | 90 deg = 1500 us |
 | Extend (Game Over) | 0 deg = 2300 us (`SERVO_REVERSED 1`) |
 | Speed | full travel (700 to 2300 us) in `SERVO_TRAVEL_MS` 2500 ms, so 1500 to 2300 us takes about 1250 ms |
-| Test motion | one out, 1000 ms hold, one back to rest, then detach |
+| Test motion | one out, 1000 ms hold, one back to rest, hold the final command for at least 100 ms, then detach |
 
 Nothing is ever commanded outside 1500 to 2300 us. Timer1 is used only through the
 register setup the game uses. No `analogWrite` on D9 or D10, no Servo library.
@@ -44,7 +44,7 @@ python sim/run_step_test.py 07-servo --fault A1:24        # remove the D9 signal
 python sim/run_step_test.py 07-servo --fault A1:5         # remove the Uno +5V wire (see below)
 ```
 
-Results (2026-12-01): compile PASS (arduino-cli, 13% flash, 12% RAM). Both Wokwi runs were
+Historical results for the previous sketch (2026-12-01): compile PASS (arduino-cli, 13% flash, 12% RAM). Both Wokwi runs were
 blocked: the Wokwi account's free-plan CI minute quota is used up, so `upto` and `alone`
 have NOT been run. The fault runs have NOT been run either. The scenario is therefore
 unproven until a run completes on a Wokwi account with minutes left.
@@ -55,23 +55,20 @@ The servo runs only from the external 5 V supply. **USB and the 5 V supply must 
 connected at the same time, and the servo is never powered from USB.** The Uno 5V wire at `A2`
 is on the same strip row as the servo's +5V (`A54`), so USB would back-feed the servo.
 
-Upload procedure (follows the same rule as step 06):
+For USB upload on a populated bench with loads:
 
-1. Unplug the supply barrel jack.
-2. Remove the Uno 5V wire from `A2`.
-3. Connect USB, upload `step_07_servo` (Arduino IDE or
-   `arduino-cli compile/upload --fqbn arduino:avr:uno`), then disconnect USB.
-4. Reseat the Uno 5V wire at `A2`.
-5. Before connecting the supply: check the horn and the linkage are clear of the arm's full
-   travel and nothing is wired to the arm. Meter +5 V against both grounds, as in the README
-   safety gates, and follow the game repository's power gates.
-6. Connect the supply. The 10 s warning starts (fast blink on D13). Keep clear of the arm.
+1. Unplug the 5 V supply and unplug USB.
+2. Disconnect the 5V jumper and every peripheral signal jumper **at the Uno header**. The 5V jumper is on the Uno pin labelled **5V**, not analog pin A2 and not board hole A2, which is soldered.
+3. Connect USB and upload, then unplug USB. The uploaded sketch starts running on USB, so keep the peripheral signals disconnected throughout.
+4. With everything unpowered, refit the jumpers and check their labels. USB and the 5 V supply are never connected together.
+
+Before the first powered run, remove the servo horn and linkage. The initial shaft position is unknown and may move immediately when pulses begin. Meter the supply output alone for polarity and voltage, meter +5 V against both grounds, and follow the README and game repository power gates before connecting the supply. Keep clear during the 10 s warning and motion. After verifying unloaded motion, remove power before fitting or changing the horn or linkage; check full-travel clearance and ensure nothing is wired to the arm before any subsequent run.
 
 Expected result on D13:
 - Fast blink (100 ms on / 100 ms off) for 10 s: warning. A reset or disconnect cancels.
 - Steady on while the arm moves out (about 1.25 s), then steady on during the 1 s hold.
 - Steady on while the arm returns to rest (about 1.25 s).
-- Fast blink again: done. The servo is detached and the arm is left at rest with no signal.
+- Fast blink again: done. The servo signal is detached after the final hold; physical rest must be observed.
 
 Serial Monitor (9600 baud, optional, only during the USB upload step above, with the supply
 unplugged): `READY step_07_servo`, then `STATE phase=...` lines, then
@@ -85,8 +82,10 @@ this test. D13 (and the Serial Monitor during the USB step) is the only verdict.
 Sound: this step has no sound output. The DFPlayer must stay silent; the sketch never sends
 DFPlayer commands. Any sound from the bench means the wrong sketch is running.
 
-Motion: the arm must move smoothly out to the extend stop position and back to rest, without
-stalling or buzzing. A stall or hum, or a move that reaches the mechanical stop, means stop
+A person must observe servo motion; PASS reports the commanded sequence, not physical movement.
+
+Motion: the shaft must move smoothly out to the extend stop position and back to rest, without
+stalling or buzzing. A stall or hum, or a move that reaches a mechanical stop, means stop
 the supply and do not run again until the linkage is checked.
 
 Rerunning on later benches: a bench built through step 8 has the motor and strips on the same
@@ -99,7 +98,7 @@ not by the simulation.
 ## Safety
 
 - Never run the servo from USB; never connect USB and the supply at the same time.
-- Horn and linkage must be clear before the supply is connected. The test moves the arm.
+- Remove the horn and linkage for the first powered run; check full-travel clearance and ensure nothing is wired to the arm before any subsequent run. The test moves the servo.
 - Low bench limits: the sketch moves only within 1500 to 2300 us and detaches when done.
 - Reset or disconnect cancels a run; a reset starts the 10 s warning again.
 

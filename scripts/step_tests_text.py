@@ -16,25 +16,25 @@ EXPECT = {
     "sound": "Track 1 plays once, quietly. D13: slow blink = waiting, fast blink = PASS, three "
              "flashes then a pause = FAIL.",
     "buttons": "D13 lights while a button is held and blinks fast after all four buttons were "
-               "pressed.",
+               "pressed in prompted red, green, blue, yellow order.",
     "start": "D13 blinks slowly until Start is pressed. The ring light shows for about half a "
              "second per press, then D13 blinks fast (PASS). Three flashes = FAIL.",
     "lcd": "The LCD shows `STEP 05 LCD TEST`, counts up, then `PASS COUNT 0020`. D13 blinks fast.",
     "strips": "Each strip lights in turn at low brightness: red, green, blue, then yellow "
               "(amber). Then all are dark and D13 blinks fast. The colours are judged by eye.",
     "servo": "D13 blinks fast for 10 s (keep clear of the arm), then the arm makes one slow "
-             "out-and-back move and D13 blinks fast again.",
-    "motor": "Six stages, each waiting for the red play button. Meter checks first, then short "
-             "low-power bursts with the motor disconnected. The motor turns only in stages 5 and "
-             "6. D13 blinks fast at the end.",
+             "out-and-back move and D13 blinks fast again. Remove horn and linkage for the first powered run; observe motion.",
+    "motor": "Use the default disconnected-output build for four button-triggered checks and "
+             "bursts, then upload the connected-motor build and verify its one forward burst "
+             "stage before connecting the motor. Observe motion and stopping; completion does not sense either.",
 }
 
 # What the simulation did (2026-12-01). True for the build repo's current state.
 SIM = {
-    "power": "simulated, passes", "sound": "simulated, passes", "buttons": "simulated, passes",
+    "power": "simulated, passes", "sound": "changed; not re-simulated", "buttons": "changed; not re-simulated",
     "start": "simulated, passes", "lcd": "simulated, passes",
     "strips": "compiles; NOT simulated (Wokwi quota used up)",
-    "servo": "compiles; NOT simulated (Wokwi quota used up)",
+    "servo": "changed; not re-simulated",
     "motor": "compiles; NOT simulated (Wokwi quota used up)",
 }
 
@@ -59,19 +59,20 @@ def sketch_path(i, key):
 
 def run_safely(key):
     """Lines (list of str) on how to run this step's test safely."""
-    rules = ["USB and the 5 V supply are never connected together."]
+    rules = ["USB and the 5 V supply are never connected together.",
+             "For USB upload on a populated bench with loads: (1) unplug the supply and USB; "
+             "(2) disconnect the 5V jumper and every peripheral signal jumper at the Uno header. "
+             "Use the Uno pin labelled 5V, not analog A2 or soldered board hole A2; "
+             "(3) connect USB and upload, then unplug USB; the sketch starts running on USB, "
+             "so signals must stay disconnected; (4) with everything unpowered, refit jumpers "
+             "and check labels."]
     if POWER[key] == "usb":
-        rules += ["Upload over USB with the 5 V supply unplugged (and the barrel-jack wire "
-                  "unplugged from the supply). This is the only power for the test.",
-                  "On a bench already built past step 5, the Uno 5V wire at `A2` puts USB on the "
-                  "strip row: use the procedure below instead."]
-        return rules
-    rules += ["Strips, servo and motor never run from USB. The Uno 5V wire at hole `A2` and the "
-              "loads share row A, so: unplug the supply; pull the Uno 5V wire from `A2`; upload "
-              "over USB; unplug USB; reseat the `A2` wire; meter +5 V against both grounds; "
-              "then connect the supply.",
-              "The Serial Monitor cannot be used while the supply is connected: read D13 (and "
-              "the LCD, if fitted)."]
+        rules.append("For the step-only bench use USB with the supply unplugged.")
+    else:
+        rules += ["Strips, servo and motor never run from USB. Meter +5 V against both grounds "
+                  "and follow the power gates before connecting the supply.",
+                  "The Serial Monitor cannot be used while the supply is connected: read D13 "
+                  "(and the LCD, if fitted)."]
     return rules
 
 

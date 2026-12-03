@@ -7,11 +7,13 @@ shared with gen_wokwi.py through wokwi_net.py):
                       the step's sketch needs to run (ALONE_EXTRA), wired exactly as
                       in the build tables
   wokwi.toml          firmware paths of that step's sketch + the project's chips
-It never touches sketches, scenarios or READMEs.
+It also refreshes the generated copies under build-steps/NN-name/wokwi_diagram/.
+The original sketches and scenarios remain in step-tests/.
 
 Run:  python sim/gen_step_sims.py
 """
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -102,6 +104,64 @@ def toml_text(folder):
     return "\n".join(out)
 
 
+def copy_project(step, folder, source):
+    """Refresh the files owned by this generator without touching user files."""
+    dest = ROOT / "build-steps" / folder / "wokwi_diagram"
+    dest.mkdir(parents=True, exist_ok=True)
+    name = sketch_name(folder)
+    for filename in ("diagram.json", "diagram-alone.json", name + "/" + name + ".ino"):
+        target = dest / filename
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source / filename, target)
+
+    # The tracked WASM binaries stay shared: do not add compiled outputs here.
+    used = {p["type"][5:] for mode in ("upto", "alone")
+            for p in diagram(step, mode)["parts"] if p["type"].startswith("chip-")}
+    chips_dir = dest / "chips"
+    chips_dir.mkdir(exist_ok=True)
+    for chip in sorted(used):
+        for ext in ("c", "json"):
+            filename = "%s.chip.%s" % (chip, ext)
+            shutil.copyfile(ROOT / "wokwi" / "chips" / filename, chips_dir / filename)
+    # Remove only stale generator-owned chip source/definition copies.
+    for path in chips_dir.iterdir():
+        if path.is_file() and (path.name.endswith(".chip.c") or path.name.endswith(".chip.json")):
+            if path.name.rsplit(".chip.", 1)[0] not in used:
+                path.unlink()
+    if used:
+        shutil.copyfile(ROOT / "wokwi" / "chips" / "wokwi-api.h", chips_dir / "wokwi-api.h")
+
+    config = toml_text(folder).replace('../../wokwi/chips/', '../../../wokwi/chips/')
+    (dest / "wokwi.toml").write_text(config, encoding="utf-8", newline="\n")
+    readme = f'''# {folder} Wokwi project
+
+These are generated copies of the project in `../../../step-tests/{folder}/`.
+Edit the sources there, then run `python sim/gen_step_sims.py` from the repository root.
+
+- `diagram.json`: steps 1 through this step.
+- `diagram-alone.json`: power and this step; step 08 also includes the GO button from step 03.
+- `{name}/{name}.ino`: this step's test sketch.
+- `wokwi.toml`: firmware paths and shared custom-chip binary paths.
+- `chips/`: copies of the custom-chip source and definitions used in the diagrams. The
+  tracked chip binaries are shared from `../../../wokwi/chips/`.
+
+Open this folder in VS Code with the Wokwi extension, then open `diagram.json`.
+Install the Arduino Uno core and Adafruit NeoPixel library for Arduino CLI and compile
+the sketch from this folder before starting Wokwi:
+
+```sh
+arduino-cli compile --fqbn arduino:avr:uno --output-dir build {name}
+```
+
+To view the alone circuit, open `diagram-alone.json`; to simulate it, temporarily use
+it as `diagram.json` (restore the generated file afterwards). See the source step's
+README for test details and hardware precautions. The new folder, compilation and
+Wokwi simulation were not verified in the editor; the offline wiring check does not
+prove firmware behaviour or physical electrical safety.
+'''
+    (dest / "README.md").write_text(readme, encoding="utf-8", newline="\n")
+
+
 def main():
     for step, folder in step_names().items():
         d = STEP_TESTS / folder
@@ -109,6 +169,7 @@ def main():
         (d / "diagram.json").write_text(diagram_text(step, "upto"), encoding="utf-8", newline="\n")
         (d / "diagram-alone.json").write_text(diagram_text(step, "alone"), encoding="utf-8", newline="\n")
         (d / "wokwi.toml").write_text(toml_text(folder), encoding="utf-8", newline="\n")
+        copy_project(step, folder, d)
         n_up = len(diagram(step, "upto")["connections"])
         n_alone = len(diagram(step, "alone")["connections"])
         print("%s: upto %d connections, alone %d connections" % (folder, n_up, n_alone))

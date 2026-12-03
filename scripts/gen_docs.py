@@ -95,11 +95,11 @@ def csv_files():
 # --------------------------------------------------------------------------
 
 def hole_steps():
-    """hole -> first step (1-based) in which it is used."""
+    """hole -> set of steps (1-based) in which it is used."""
     st = {}
 
     def put(h, s):
-        st[h] = min(s, st.get(h, s))
+        st.setdefault(h, set()).add(s)
 
     for _, _, jref, jpin, _, sec in d.WIRES:
         put(PARTS[jref]["holes"][jpin][0], STEP[sec])
@@ -128,9 +128,15 @@ def net_map():
     return m
 
 
-def copper(s):
-    """Copper state after step s. Returns (group(hole) -> id or None)."""
-    cuts = {d.hole(h) for h, sec in d.CUTS if STEP[sec] <= s}
+def standalone(s):
+    """Steps on the board when a step's meter check runs: power step 1 plus step s.
+    Each check must work on a board where only these steps are built."""
+    return {1, s}
+
+
+def copper(steps):
+    """Copper state with only the given steps built. Returns (group(hole) -> id or None)."""
+    cuts = {d.hole(h) for h, sec in d.CUTS if STEP[sec] in steps}
     seg_of, segs = {}, []
     for r in range(d.ROWS):
         start = None
@@ -153,7 +159,7 @@ def copper(s):
         return i
 
     for _, a, b, _, _, sec in d.LINKS:
-        if STEP[sec] <= s:
+        if STEP[sec] in steps:
             parent[find(seg_of[d.hole(a)])] = find(seg_of[d.hole(b)])
 
     def group(h):
@@ -163,30 +169,45 @@ def copper(s):
 
 
 def check_no_shorts(hnet, st):
-    for s in range(1, len(d.SECTIONS) + 1):
-        group, _ = copper(s)
-        seen = {}
+    """No short in the full build order (steps 1..s) nor in any standalone build."""
+    n = len(d.SECTIONS)
+    builds = [set(range(1, s + 1)) for s in range(1, n + 1)]
+    cumulative = len(builds)
+    builds += [standalone(s) for s in range(1, n + 1)]
+    for i, steps in enumerate(builds):
+        group, _ = copper(steps)
+        seen, pieces = {}, {}
         for h, net in hnet.items():
-            if st.get(h, 99) <= s and group(h) is not None:
+            if st.get(h, set()) & steps and group(h) is not None:
                 seen.setdefault(group(h), set()).add(net)
+                pieces.setdefault(net, set()).add(group(h))
         for g, nets in seen.items():
-            assert len(nets) == 1, "step %d: short between %s" % (s, sorted(nets))
+            assert len(nets) == 1, "steps %s: short between %s" % (sorted(steps), sorted(nets))
+        if i < cumulative:
+            # Cumulative build: every net built so far must be one piece of copper.
+            for net, gs in pieces.items():
+                assert len(gs) == 1, "steps %s: net %s is not one piece" % (sorted(steps), net)
 
 
 def step_checks(key, s, st, hnet):
-    """Multimeter lines for the end of step s. Returns (together, not_beep, cuts)."""
-    group, _ = copper(s)
+    """Multimeter lines for the end of step s. Returns (together, not_beep, cuts).
+    Every hole named here is used by step 1 or step s and is joined only by copper,
+    links and cuts of step 1 and step s, so each check works on a board where only
+    power step 1 plus this step is built."""
+    steps = standalone(s)
+    group, _ = copper(steps)
     built = {}
     for h, net in hnet.items():
-        if st.get(h, 99) <= s:
+        if st.get(h, set()) & steps:
             built.setdefault(net, []).append(h)
-    touched = sorted({hnet[h] for h, v in st.items() if v == s and h in hnet})
+    touched = sorted({hnet[h] for h, v in st.items() if s in v and h in hnet})
 
     together, not_beep = [], []
     for n in touched:
         hs = sorted(built[n], key=lambda h: (h[1], h[0]))
         if len({group(h) for h in hs}) != 1:
-            warn("step %d: net %s not one piece yet" % (s, n))
+            raise SystemExit("step %d: net %s is not one piece with only steps %s built"
+                             % (s, n, sorted(steps)))
         together.append("**%s**: %s" % (n, ", ".join(hn(h) for h in hs)))
 
         others = [m for m in RAILS if m in built and m != n]
@@ -521,6 +542,49 @@ def guide_step(key, s, st, hnet):
     return L
 
 
+def guide_full_board(st, hnet):
+    """Whole-board meter list: every step and the bus wires are on."""
+    steps = set(range(1, len(d.SECTIONS) + 1))
+    group, _ = copper(steps)
+    built = {}
+    for h, net in hnet.items():
+        if st.get(h, set()) & steps:
+            built.setdefault(net, []).append(h)
+    order = sorted(built, key=lambda n: (n not in RAILS, RAILS.index(n) if n in RAILS else 0, n))
+    first = {n: sorted(built[n], key=lambda h: (h[1], h[0]))[0] for n in order}
+    rows = {n: {h[1] for h in built[n]} for n in order}
+    L = ["## Whole board check (before the Power section)", "",
+         "Do this with every step and the bus wires on, and the supply unplugged. It covers "
+         "the whole board at once, as the step checks each cover only step 1 plus that step.",
+         "", "Must beep together (same net, one piece of copper):"]
+    for n in order:
+        hs = sorted(built[n], key=lambda h: (h[1], h[0]))
+        assert len({group(h) for h in hs}) == 1, "full board: net %s not one piece" % n
+        L.append("- **%s**: %s" % (n, ", ".join(hn(h) for h in hs)))
+    L += ["", "Must NOT beep (each net against the three rails, and against every net on a "
+          "neighbour strip, where a solder bridge would land). A short chirp that fades can "
+          "be a capacitor inside a connected module charging. A steady beep is a short:"]
+    for n in order:
+        others = [m for m in RAILS if m in built and m != n]
+        others += [m for m in order if m not in RAILS and m != n and m not in others
+                   and any(abs(r - q) == 1 for r in rows[n] for q in rows[m])]
+        parts = []
+        for m in others:
+            if {n, m} == {"GND_LOAD", "GND_LOGIC"}:
+                continue  # joined inside the Uno and the MDD3A once wired; see Power
+            if n in RAILS and m in RAILS and RAILS.index(m) < RAILS.index(n):
+                continue  # rail pair already listed
+            if n not in RAILS and m not in RAILS and m < n:
+                continue  # pair already listed
+            assert group(first[m]) != group(first[n]), "full board: %s and %s share copper" % (n, m)
+            parts.append("%s at %s" % (m, hn(first[m])))
+        if parts:
+            L.append("- **%s** at %s must NOT beep with %s" % (n, hn(first[n]), "; ".join(parts)))
+    L += ["", "GND_LOAD and GND_LOGIC beep through the Uno and the MDD3A once those are "
+          "wired. That is expected (see Power).", ""]
+    return L
+
+
 def guide_power():
     unused_pins = sorted([pin for pin, net in PARTS["U1"]["pins"].items() if net is None],
                          key=int)
@@ -579,6 +643,7 @@ def build_guide():
         lines += guide_step(key, i, st, hnet)
     lines += guide_tests()
     lines += guide_last()
+    lines += guide_full_board(st, hnet)
     lines += guide_power()
     path = os.path.join(DOCS, "BUILD_GUIDE.md")
     with io.open(path, "w", encoding="utf-8", newline="\n") as f:

@@ -11,7 +11,7 @@ POWER = {"power": "usb", "sound": "usb", "buttons": "usb", "start": "usb", "lcd"
 
 # What to expect on the bench (from each step's README).
 EXPECT = {
-    "power": "D13 (the Uno's on-board LED) blinks once a second. Meter row A against the Uno GND "
+    "power": "D13 (the Uno's on-board LED) blinks 1 s on, 1 s off. Meter row A against the Uno GND "
              "pin: about 4.7 to 5.1 V.",
     "sound": "Track 1 plays once, quietly. D13: slow blink = waiting, fast blink = PASS, three "
              "flashes then a pause = FAIL.",

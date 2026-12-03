@@ -1,5 +1,7 @@
 # Step 06 - strips: bench test and simulation
 
+**Prerequisite: build step 01 (power) first.** This test needs its Uno 5V and GND wires and the supply barrel jack (`build-steps/01-power`); both diagrams here include them, and `diagram-alone.json` is step 01 plus this step only.
+
 Checks the four WS2812B strips of build step 6 (`build-steps/06-strips`): each strip is lit in
 turn, red, green, blue, yellow, at LOW brightness, on the Uno pin the game firmware uses for it.
 

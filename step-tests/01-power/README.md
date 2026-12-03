@@ -83,7 +83,7 @@ NEVER be connected at once. Leave the barrel-jack wire unplugged from the supply
    arduino-cli upload -p <PORT> --fqbn arduino:avr:uno step-tests/01-power/step_01_power
    ```
 
-3. Expected result: D13 (on-board LED) blinks once a second (1 s on, 1 s off). This means the
+3. Expected result: D13 (on-board LED) blinks slowly (1 s on, 1 s off). This means the
    sketch is running. With the Serial Monitor at 9600 baud: `READY step_01_power`, then
    `PASS power uno_alive` repeating every 250 ms.
 4. Powered check (USB only): meter DC volts, row A (+5V) to the Uno GND pin. Expect about

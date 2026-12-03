@@ -18,7 +18,7 @@
 //   track 1 finished. It repeats, so a late Serial Monitor still shows the verdict.
 //   It becomes "FAIL sound ..." if no finish reply arrives within 15 s.
 //   D13 (on-board LED), for a bench without the Serial Monitor:
-//     slow blink (1 s on/off)     = waiting for the DFPlayer
+//     slow blink (500 ms on/off)  = waiting for the DFPlayer
 //     fast blink (100 ms on/off)  = PASS (track finished)
 //     3 short flashes, then pause = FAIL (no reply)
 //

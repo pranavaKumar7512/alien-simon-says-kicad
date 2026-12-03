@@ -1,5 +1,7 @@
 # Step 04 - Start button and its ring LED: bench test and simulation
 
+**Prerequisite: build step 01 (power) first.** This test needs its Uno 5V and GND wires and the supply barrel jack (`build-steps/01-power`); both diagrams here include them, and `diagram-alone.json` is step 01 plus this step only.
+
 Checks the Start button of build step 4 (`build-steps/04-start`): pressed once, it must pull
 Uno pin A1 LOW, and the sketch must then drive the ring LED on A3 HIGH for 500 ms (the game's
 timing, `START_LED_BLINK_MS`). Start is active LOW; the LED is active HIGH.

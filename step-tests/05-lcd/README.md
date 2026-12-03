@@ -1,5 +1,7 @@
 # Step 05 - LCD: bench test and simulation
 
+**Prerequisite: build step 01 (power) first.** This test needs its Uno 5V and GND wires and the supply barrel jack (`build-steps/01-power`); both diagrams here include them, and `diagram-alone.json` is step 01 plus this step only.
+
 Checks the Grove 16x2 LCD (JHD1804, DS1) of build step 5 (`build-steps/05-lcd`) on the Uno's
 I2C bus: the LCD must answer every transfer at address 0x3E (no NACK), the fixed row 0 text
 and the counting row 1 are written, and the count reaches 20 with zero failed transfers.

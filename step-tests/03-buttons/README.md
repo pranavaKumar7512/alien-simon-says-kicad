@@ -1,5 +1,7 @@
 # Step 03 - buttons: bench test and simulation
 
+**Prerequisite: build step 01 (power) first.** This test needs its Uno 5V and GND wires and the supply barrel jack (`build-steps/01-power`); both diagrams here include them, and `diagram-alone.json` is step 01 plus this step only.
+
 Checks the four play buttons of build step 3 (`build-steps/03-buttons`): each button,
 pressed once, must pull its own Uno pin LOW, and the right button must be on the right pin.
 

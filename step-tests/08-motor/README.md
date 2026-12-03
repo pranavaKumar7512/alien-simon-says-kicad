@@ -1,5 +1,7 @@
 # Step 08 - motor: bench test and simulation
 
+**Prerequisite: build step 01 (power) first.** This test needs its Uno 5V and GND wires and the supply barrel jack (`build-steps/01-power`); both diagrams here include them, and `diagram-alone.json` is step 01 plus this step only, plus play button 1 (SW1, D6) from step 03, which gives GO.
+
 Checks the motor driver and motor of build step 8 (`build-steps/08-motor`): the MDD3A
 driver's inputs M1A (Uno D5) and M1B (Uno A2), the motor outputs, and the stage order of the
 game's motor gates, with bench limits (duty 20 %, short bursts).
@@ -11,14 +13,18 @@ Passing this test is not approval to power up.
 - `step_08_motor/step_08_motor.ino` - the test sketch (six stages, see below).
 - `scenario.yaml` - Wokwi scenario: goes through the six stages and checks the two driver
   inputs with `expect-pin` during the two wire taps.
-- `diagram.json` ("upto": steps 1-8) and `diagram-alone.json` ("alone": power step + step 8).
+- `diagram.json` ("upto": steps 1-8) and `diagram-alone.json` ("alone": power step + step 8,
+  plus play button 1 (SW1) wired exactly as in step 03: Uno D6 to `Y2`, SW1 pin 1 to `Y11`,
+  SW1 pin 2 to `AI12` on the logic ground row, so the sketch can get GO).
   Generated from `docs/` by `python sim/gen_step_sims.py`; do not edit.
 - `wokwi.toml` - generated; reuses the project chips in `../../wokwi/chips`.
 
 ## The six stages
 
 The sketch does nothing until GO. GO is the red play button (D6, from step 03) or a serial `g`
-(the simulator). Each stage prints its name on the LCD and, with the Serial Monitor, a
+(the simulator). To run step 08 on its own (steps 01 and 08 only), fit play button 1 as in
+step 03 first: Uno D6 wire to `Y2`, SW1 pin 1 to `Y11`, SW1 pin 2 to `AI12`. The other three
+play buttons are not needed. Each stage prints its name on the LCD and, with the Serial Monitor, a
 `WAIT_GO n=k` line.
 
 | n | Stage | Motor | What happens |
@@ -117,7 +123,7 @@ Power and run:
     The motor should turn briefly.
 13. Attach the load you plan to use. Stage 6 (LOADED): press the play button. Watch the supply
     voltage and the motor; stop if the supply sags, the driver gets warm, or the load stalls.
-14. Done: the LCD shows `PASS motor` and D13 blinks fast. With the Serial Monitor (USB only, so
+14. Done: D13 blinks fast, and the LCD, if fitted, shows `PASS motor`. With the Serial Monitor (USB only, so
     not on the supply) the line reads `PASS motor stages=6 sequence_done motion_not_sensed`.
 
 What to look at:

@@ -1,5 +1,7 @@
 # Step 07 - servo: bench test and simulation
 
+**Prerequisite: build step 01 (power) first.** This test needs its Uno 5V and GND wires and the supply barrel jack (`build-steps/01-power`); both diagrams here include them, and `diagram-alone.json` is step 01 plus this step only.
+
 Checks the FS5106B servo of build step 7 (`build-steps/07-servo`): the signal from Uno D9
 drives the arm within the game's physical travel, at the game's speed, and returns to rest.
 
@@ -76,9 +78,9 @@ unplugged): `READY step_07_servo`, then `STATE phase=...` lines, then
 `PASS servo phase=DONE pulse_us=1500 OCR1A=0`. The Serial Monitor cannot be used while the
 supply runs the servo.
 
-LCD: from step 05 the LCD shows the verdict. This step is before step 05 in the build order,
-so there is no LCD check here. On a bench that has the LCD (steps 05 and later), the LCD shows
-the same PASS/FAIL line, and the D13 code above still applies.
+LCD: this sketch never writes to the LCD. With step 07 alone (power step + servo) there is
+no LCD; on a bench built through step 07 the LCD (step 05) is fitted but shows nothing from
+this test. D13 (and the Serial Monitor during the USB step) is the only verdict.
 
 Sound: this step has no sound output. The DFPlayer must stay silent; the sketch never sends
 DFPlayer commands. Any sound from the bench means the wrong sketch is running.

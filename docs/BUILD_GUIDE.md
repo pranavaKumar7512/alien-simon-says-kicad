@@ -98,7 +98,7 @@ Must NOT beep. A short chirp that fades can be a capacitor inside a connected mo
 - Sketch to upload: `step-tests/01-power/step_01_power/step_01_power.ino`
 - Details and bench procedure: `step-tests/01-power/README.md`
 - How to run it safely: USB and the 5 V supply are never connected together. Upload over USB with the 5 V supply unplugged (and the barrel-jack wire unplugged from the supply). This is the only power for the test. On a bench already built past step 5, the Uno 5V wire at `A2` puts USB on the strip row: use the procedure below instead.
-- What to expect: D13 (the Uno's on-board LED) blinks once a second. Meter row A against the Uno GND pin: about 4.7 to 5.1 V.
+- What to expect: D13 (the Uno's on-board LED) blinks 1 s on, 1 s off. Meter row A against the Uno GND pin: about 4.7 to 5.1 V.
 - Simulation status: simulated, passes.
 - Passing this test is **not** approval to power up.
 
@@ -224,14 +224,14 @@ Must beep together (same net, one piece of copper):
 - **BTN2**: Z2, Z21
 - **BTN3**: AA2, AA31
 - **BTN4**: AB2, AB41
-- **GND_LOGIC**: S26, S28, AI2, AI12, AI22, AI26, AI32, AI42
+- **GND_LOGIC**: AI2, AI12, AI22, AI32, AI42
 
 Must NOT beep. A short chirp that fades can be a capacitor inside a connected module charging. A steady beep is a short:
-- **BTN1** at Y2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; BTN2 at Z2; BTN3 at AA2; BTN4 at AB2
-- **BTN2** at Z2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; BTN3 at AA2; BTN4 at AB2
-- **BTN3** at AA2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; BTN4 at AB2
-- **BTN4** at AB2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26
-- **GND_LOGIC** at S26 must NOT beep with +5V at A2
+- **BTN1** at Y2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at AI2; BTN2 at Z2; BTN3 at AA2; BTN4 at AB2
+- **BTN2** at Z2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at AI2; BTN3 at AA2; BTN4 at AB2
+- **BTN3** at AA2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at AI2; BTN4 at AB2
+- **BTN4** at AB2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at AI2
+- **GND_LOGIC** at AI2 must NOT beep with +5V at A2
 
 Press test, one button at a time (meter on the two holes of that button):
 - SW1: press it. Y11 must beep with AI12 while held. Released, it must NOT beep.
@@ -276,14 +276,14 @@ Ring-lit Start button, Uno A1 and A3.
 ### Check with the multimeter before step 5
 
 Must beep together (same net, one piece of copper):
-- **GND_LOGIC**: S26, S28, AI2, AI12, AI22, AI26, AI32, AI42, AI50
+- **GND_LOGIC**: AI2, AI50
 - **START_LED**: AD2, AD50
 - **START_SW**: AC2, AC50
 
 Must NOT beep. A short chirp that fades can be a capacitor inside a connected module charging. A steady beep is a short:
-- **GND_LOGIC** at S26 must NOT beep with +5V at A2; START_LED at AD2; START_SW at AC2
-- **START_LED** at AD2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; START_SW at AC2
-- **START_SW** at AC2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26
+- **GND_LOGIC** at AI2 must NOT beep with +5V at A2; START_LED at AD2; START_SW at AC2
+- **START_LED** at AD2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at AI2; START_SW at AC2
+- **START_SW** at AC2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at AI2
 
 ### Test sketch for this step
 
@@ -327,16 +327,16 @@ Grove LCD, +5 V lower strip link, Uno A4 A5.
 ### Check with the multimeter before step 6
 
 Must beep together (same net, one piece of copper):
-- **+5V**: A2, A24, A58, A59, M24, M28, AJ8, AJ59
-- **GND_LOGIC**: S26, S28, AI2, AI9, AI12, AI22, AI26, AI32, AI42, AI50
+- **+5V**: A2, A58, A59, AJ8, AJ59
+- **GND_LOGIC**: AI2, AI9
 - **LCD_SCL**: AF2, AF9
 - **LCD_SDA**: AE2, AE8
 
 Must NOT beep. A short chirp that fades can be a capacitor inside a connected module charging. A steady beep is a short:
-- **+5V** at A2 must NOT beep with GND_LOAD at C2; GND_LOGIC at S26; LCD_SCL at AF2; LCD_SDA at AE2
-- **GND_LOGIC** at S26 must NOT beep with +5V at A2; LCD_SCL at AF2; LCD_SDA at AE2
-- **LCD_SCL** at AF2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; LCD_SDA at AE2
-- **LCD_SDA** at AE2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26
+- **+5V** at A2 must NOT beep with GND_LOAD at C2; GND_LOGIC at AI2; LCD_SCL at AF2; LCD_SDA at AE2
+- **GND_LOGIC** at AI2 must NOT beep with +5V at A2; LCD_SCL at AF2; LCD_SDA at AE2
+- **LCD_SCL** at AF2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at AI2; LCD_SDA at AE2
+- **LCD_SDA** at AE2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at AI2
 
 - AJ8 (+5V) must NOT beep with AI9 (logic ground). AI and AJ are neighbour strips. One solder bridge would short the supply.
 
@@ -389,7 +389,7 @@ Four 6-pixel strips, Uno D2 D12 D4 D3.
 ### Check with the multimeter before step 7
 
 Must beep together (same net, one piece of copper):
-- **+5V**: A2, A9, A19, A24, A37, A47, A58, A59, M24, M28, AJ8, AJ59
+- **+5V**: A2, A9, A19, A37, A47, A58, A59
 - **GND_LOAD**: C2, C11, C21, C39, C49, C58
 - **NEO_BLUE**: F2, F38
 - **NEO_GREEN**: E2, E20
@@ -397,12 +397,12 @@ Must beep together (same net, one piece of copper):
 - **NEO_YELLOW**: G2, G48
 
 Must NOT beep. A short chirp that fades can be a capacitor inside a connected module charging. A steady beep is a short:
-- **+5V** at A2 must NOT beep with GND_LOAD at C2; GND_LOGIC at S26; NEO_BLUE at F2; NEO_GREEN at E2; NEO_RED at H2; NEO_YELLOW at G2
+- **+5V** at A2 must NOT beep with GND_LOAD at C2; GND_LOGIC at AI2; NEO_BLUE at F2; NEO_GREEN at E2; NEO_RED at H2; NEO_YELLOW at G2
 - **GND_LOAD** at C2 must NOT beep with +5V at A2; NEO_BLUE at F2; NEO_GREEN at E2; NEO_RED at H2; NEO_YELLOW at G2
-- **NEO_BLUE** at F2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; NEO_GREEN at E2; NEO_RED at H2; NEO_YELLOW at G2
-- **NEO_GREEN** at E2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; NEO_RED at H2; NEO_YELLOW at G2
-- **NEO_RED** at H2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; NEO_YELLOW at G2
-- **NEO_YELLOW** at G2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26
+- **NEO_BLUE** at F2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at AI2; NEO_GREEN at E2; NEO_RED at H2; NEO_YELLOW at G2
+- **NEO_GREEN** at E2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at AI2; NEO_RED at H2; NEO_YELLOW at G2
+- **NEO_RED** at H2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at AI2; NEO_YELLOW at G2
+- **NEO_YELLOW** at G2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at AI2
 
 ### Test sketch for this step
 
@@ -438,14 +438,14 @@ FS5106B servo, Uno D9.
 ### Check with the multimeter before step 8
 
 Must beep together (same net, one piece of copper):
-- **+5V**: A2, A9, A19, A24, A37, A47, A54, A58, A59, M24, M28, AJ8, AJ59
-- **GND_LOAD**: C2, C11, C21, C39, C49, C54, C58
+- **+5V**: A2, A54, A58, A59
+- **GND_LOAD**: C2, C54, C58
 - **SERVO_PWM**: V2, V54
 
 Must NOT beep. A short chirp that fades can be a capacitor inside a connected module charging. A steady beep is a short:
-- **+5V** at A2 must NOT beep with GND_LOAD at C2; GND_LOGIC at S26; SERVO_PWM at V2
+- **+5V** at A2 must NOT beep with GND_LOAD at C2; GND_LOGIC at AI2; SERVO_PWM at V2
 - **GND_LOAD** at C2 must NOT beep with +5V at A2; SERVO_PWM at V2
-- **SERVO_PWM** at V2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26
+- **SERVO_PWM** at V2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at AI2
 
 ### Test sketch for this step
 
@@ -490,18 +490,18 @@ MDD3A driver and FIT0458 motor, Uno D5 A2.
 ### Check with the multimeter before the Power section
 
 Must beep together (same net, one piece of copper):
-- **+5V**: A2, A9, A19, A24, A37, A47, A54, A56, A58, A59, M24, M28, AJ8, AJ59
-- **GND_LOAD**: C2, C11, C21, C39, C49, C54, C56, C58
-- **GND_LOGIC**: S26, S28, AI2, AI9, AI12, AI22, AI26, AI32, AI42, AI50, AI56
+- **+5V**: A2, A56, A58, A59
+- **GND_LOAD**: C2, C56, C58
+- **GND_LOGIC**: AI2, AI56
 - **MOTOR_M1A**: W2, W56
 - **MOTOR_M1B**: X2, X56
 
 Must NOT beep. A short chirp that fades can be a capacitor inside a connected module charging. A steady beep is a short:
-- **+5V** at A2 must NOT beep with GND_LOAD at C2; GND_LOGIC at S26; MOTOR_M1A at W2; MOTOR_M1B at X2
+- **+5V** at A2 must NOT beep with GND_LOAD at C2; GND_LOGIC at AI2; MOTOR_M1A at W2; MOTOR_M1B at X2
 - **GND_LOAD** at C2 must NOT beep with +5V at A2; MOTOR_M1A at W2; MOTOR_M1B at X2
-- **GND_LOGIC** at S26 must NOT beep with +5V at A2; MOTOR_M1A at W2; MOTOR_M1B at X2
-- **MOTOR_M1A** at W2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; MOTOR_M1B at X2
-- **MOTOR_M1B** at X2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26
+- **GND_LOGIC** at AI2 must NOT beep with +5V at A2; MOTOR_M1A at W2; MOTOR_M1B at X2
+- **MOTOR_M1A** at W2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at AI2; MOTOR_M1B at X2
+- **MOTOR_M1B** at X2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at AI2
 
 Before any motor test: secure the VB- wire (C56) and meter it to GND_LOAD. It must beep. A loose C56 sends motor current back through the thin logic ground and the Uno.
 
@@ -540,6 +540,56 @@ Every step has a test sketch in `step-tests/` (see `step-tests/README.md`). Each
 | C2 | C58 | GND_LOAD |
 
 Then check: +5V must beep across A2 to A59. GND_LOAD must beep across C2 to C58. +5V must NOT beep with GND_LOAD.
+
+## Whole board check (before the Power section)
+
+Do this with every step and the bus wires on, and the supply unplugged. It covers the whole board at once, as the step checks each cover only step 1 plus that step.
+
+Must beep together (same net, one piece of copper):
+- **+5V**: A2, A9, A19, A24, A37, A47, A54, A56, A58, A59, M24, M28, AJ8, AJ59
+- **GND_LOAD**: C2, C11, C21, C39, C49, C54, C56, C58
+- **GND_LOGIC**: S26, S28, AI2, AI9, AI12, AI22, AI26, AI32, AI42, AI50, AI56
+- **BTN1**: Y2, Y11
+- **BTN2**: Z2, Z21
+- **BTN3**: AA2, AA31
+- **BTN4**: AB2, AB41
+- **LCD_SCL**: AF2, AF9
+- **LCD_SDA**: AE2, AE8
+- **MOTOR_M1A**: W2, W56
+- **MOTOR_M1B**: X2, X56
+- **MP3_RX**: N22, N28
+- **MP3_TX**: O2, O28
+- **NEO_BLUE**: F2, F38
+- **NEO_GREEN**: E2, E20
+- **NEO_RED**: H2, H10
+- **NEO_YELLOW**: G2, G48
+- **SERVO_PWM**: V2, V54
+- **START_LED**: AD2, AD50
+- **START_SW**: AC2, AC50
+- **UNO_D11**: J2, J22
+
+Must NOT beep (each net against the three rails, and against every net on a neighbour strip, where a solder bridge would land). A short chirp that fades can be a capacitor inside a connected module charging. A steady beep is a short:
+- **+5V** at A2 must NOT beep with GND_LOAD at C2; GND_LOGIC at S26; MP3_RX at N22
+- **BTN1** at Y2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; BTN2 at Z2; MOTOR_M1B at X2
+- **BTN2** at Z2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; BTN3 at AA2
+- **BTN3** at AA2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; BTN4 at AB2
+- **BTN4** at AB2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; START_SW at AC2
+- **LCD_SCL** at AF2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; LCD_SDA at AE2
+- **LCD_SDA** at AE2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; START_LED at AD2
+- **MOTOR_M1A** at W2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; MOTOR_M1B at X2; SERVO_PWM at V2
+- **MOTOR_M1B** at X2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26
+- **MP3_RX** at N22 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; MP3_TX at O2
+- **MP3_TX** at O2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26
+- **NEO_BLUE** at F2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; NEO_GREEN at E2; NEO_YELLOW at G2
+- **NEO_GREEN** at E2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26
+- **NEO_RED** at H2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; NEO_YELLOW at G2
+- **NEO_YELLOW** at G2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26
+- **SERVO_PWM** at V2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26
+- **START_LED** at AD2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26; START_SW at AC2
+- **START_SW** at AC2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26
+- **UNO_D11** at J2 must NOT beep with +5V at A2; GND_LOAD at C2; GND_LOGIC at S26
+
+GND_LOAD and GND_LOGIC beep through the Uno and the MDD3A once those are wired. That is expected (see Power).
 
 ## Power (read before any supply is connected)
 

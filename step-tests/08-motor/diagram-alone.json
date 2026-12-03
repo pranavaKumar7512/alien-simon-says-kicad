@@ -12,6 +12,16 @@
       "attrs": {}
     },
     {
+      "type": "wokwi-pushbutton-6mm",
+      "id": "button-red",
+      "top": 369.013,
+      "left": 409.209,
+      "rotate": 135,
+      "attrs": {
+        "color": "black"
+      }
+    },
+    {
       "type": "chip-barrel-jack-breakout",
       "id": "barrel-jack-breakout",
       "top": 105,
@@ -63,6 +73,12 @@
     ],
     [
       "uno:GND.1",
+      "button-red:2.l",
+      "#000000",
+      []
+    ],
+    [
+      "uno:GND.1",
       "motor-driver-mdd3a:GND",
       "#000000",
       []
@@ -83,6 +99,12 @@
       "uno:5",
       "motor-driver-mdd3a:M1A",
       "#808080",
+      []
+    ],
+    [
+      "uno:6",
+      "button-red:1.l",
+      "#0000FF",
       []
     ],
     [

@@ -1,5 +1,7 @@
 # Step 02 - sound: bench test and simulation
 
+**Prerequisite: build step 01 (power) first.** This test needs its Uno 5V and GND wires and the supply barrel jack (`build-steps/01-power`); both diagrams here include them, and `diagram-alone.json` is step 01 plus this step only.
+
 Checks the DFPlayer Mini (MP3-TF-16P) and its serial link from build step 2
 (`build-steps/02-sound`): the Uno sends a set-volume command and a play-track-1 command
 through the 1 kOhm resistor R1 (D11 -> R1 -> DFPlayer RX), and the DFPlayer replies on its
@@ -85,7 +87,7 @@ Procedure:
    the `STATE sound ...` line, then `PASS sound track=1 vol=10 ...` repeating.
 3. Listen: track 1 (button 1 cue) should play once, quietly, through the speaker.
 4. Without the Serial Monitor, read D13 (on-board LED):
-   - slow blink (1 s on / 1 s off) = waiting for the DFPlayer;
+   - slow blink (500 ms on / 500 ms off, 1 s period) = waiting for the DFPlayer;
    - fast blink (100 ms on / 100 ms off) = PASS, the track finished;
    - 3 short flashes, then a pause = FAIL (no finish reply in 15 s).
 5. A FAIL with no sound: check the R1 resistor, the RX/TX wires, the card and its file names, and

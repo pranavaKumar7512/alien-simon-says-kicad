@@ -21,7 +21,7 @@
 //
 // D13 CODES: fast blink 100 ms on / 100 ms off during the 10 s warning and after PASS;
 //   steady on while the arm is moving; off while detached and before the warning.
-//   (The LCD is not used before step 05.)
+//   This sketch never uses the LCD, even on a bench that has it: D13 is the only verdict.
 //
 // SERIAL 9600: READY, then repeating STATE lines and a repeating PASS line.
 #include <Adafruit_NeoPixel.h>

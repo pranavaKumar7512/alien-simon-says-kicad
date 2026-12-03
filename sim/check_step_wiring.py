@@ -7,7 +7,8 @@
 
 For each step N it checks two diagrams, exactly as gen_step_sims.py builds them:
   upto   steps 1..N
-  alone  power step (1) plus step N only
+  alone  power step (1) plus step N, plus any earlier-step part the step's sketch needs
+         (step 08 alone also has play button 1 on D6, wired as in step 03, for GO)
 Without --fault the committed step-tests/NN-name/diagram*.json files are checked (the
 files Wokwi would load). With --fault NAME (REF:PIN of a docs/wires.csv row, or a link
 such as W3; same naming as run_step_test.py) the diagram is regenerated in memory with
@@ -95,6 +96,23 @@ def expected_nets():
     return e
 
 
+# Extra nets the "alone" diagram must have because the step's sketch needs them
+# (from the sketch, not from docs/): step 08 waits for GO on play button 1 (D6).
+# Net names match expected_nets() so "upto" merges them without a duplicate.
+ALONE_EXTRA_NETS = {8: {"GND": ["button-red:2.l"],
+                        "button 1 (red) signal": [uno(BUTTON_PINS[0]), "button-red:1.l"]}}
+
+
+def expected(step, mode):
+    """{net name: set of pins} for one diagram."""
+    if mode == "upto":
+        return merged(range(1, step + 1))
+    out = merged({1, step})
+    for name, pins in ALONE_EXTRA_NETS.get(step, {}).items():
+        out.setdefault(name, set()).update(pins)
+    return out
+
+
 def merged(steps):
     out = {}
     for s in sorted(steps):
@@ -149,8 +167,8 @@ def groups(connections):
     return list(out.values())
 
 
-def check(steps, connections, part_ids):
-    """Return a list of problem strings (empty = PASS)."""
+def check(nets, connections, part_ids):
+    """Return a list of problem strings (empty = PASS). nets: expected(step, mode)."""
     problems = []
     gl = groups(connections)
     owner = {}
@@ -159,7 +177,7 @@ def check(steps, connections, part_ids):
             owner[p] = id(g)
     matched = set()
     names = {}
-    for name, pins in merged(steps).items():
+    for name, pins in nets.items():
         missing_parts = sorted({p.split(":")[0] for p in pins} - set(part_ids))
         if missing_parts:
             problems.append("%s: part missing from diagram: %s" % (name, ", ".join(missing_parts)))
@@ -182,7 +200,7 @@ def check(steps, connections, part_ids):
             problems.append("%s: SHORT/extra pins joined: %s" % (name, ", ".join(extra)))
     # distinct expected nets must not be the same group (explicit short report)
     seen = {}
-    for name, pins in merged(steps).items():
+    for name, pins in nets.items():
         gid = owner.get(next(iter(pins)))
         if gid is None:
             continue
@@ -198,9 +216,8 @@ def check(steps, connections, part_ids):
 def load(step, folder, mode, drop):
     """(connections, part ids) for one diagram, or None if the fault is not in this step."""
     if drop:
-        steps = range(1, step + 1) if mode == "upto" else {1, step}
         try:
-            conns, parts, _ = wokwi_net.build(steps, drop)
+            conns, parts, _ = gss.net(step, mode, drop)
         except AssertionError:
             return None
         return conns, parts
@@ -232,8 +249,7 @@ def main():
             if got is None:
                 print("SKIP %s  (fault not in this step's tables)" % label)
                 continue
-            steps = set(range(1, step + 1)) if mode == "upto" else {1, step}
-            problems = check(steps, *got)
+            problems = check(expected(step, mode), *got)
             if problems:
                 failed = True
                 print("FAIL %s" % label)

@@ -48,3 +48,8 @@ add them back). Read `README.md`. Git repo, branch `main`, PUBLIC on GitHub
 - Checks guarded by a part count (`if len(switches) == 4`) or indexing `cuts[0]`
   vanish or crash when parts leave the board: re-count checks after design changes.
 - The Wokwi free plan CI minute quota ran out after about 20 runs (2026-12-01), so steps 06-08 were never simulated. Batch runs with `python sim/run_all_step_tests.py` (it stops calling Wokwi after the first quota error) and check the quota before fanning out workers.
+
+## Worker agents
+- User decision 2026-12-03: Orca worker agents, both Claude and Codex, run in bypass permissions (`claude --dangerously-skip-permissions`, `codex --dangerously-bypass-approvals-and-sandbox`). This overrides the global "auto mode" default for this project. `worker-start` has no permission flag: use `orca terminal create --command "<agent cmd>"`, wait for tui-idle, then `worker-start --terminal <handle>`.
+- User rule 2026-12-03: give every worker the best-suited model explicitly (Opus: reasoning/verification/review; Sonnet: coding and docs; Haiku: bulk mechanical; Codex: cross-checks). With bypass terminals pass it in the command (`--model <id>` for claude, `-m <id>` for codex).
+- User rule 2026-12-03: pick the best-suited agent per worker task and always include Codex workers. Codex runs on the account whose `orca account list --json` workspaceLabel is "Personal (Plus)"; check the label, never guess.
